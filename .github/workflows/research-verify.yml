@@ -1,0 +1,136 @@
+name: Third Bet practice verification
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/research-verify.yml', 'challenges/B*.lean']
+  workflow_dispatch:
+  pull_request_target:
+    branches: [main]
+    types: [opened, synchronize, reopened]
+    paths: ['submissions/B*.lean']
+permissions:
+  contents: read
+  pull-requests: read
+jobs:
+  practice:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 25
+    env:
+      PR_NUMBER: ${{ github.event.pull_request.number || '' }}
+      EXPECTED_HEAD: ${{ github.event.pull_request.head.sha || '' }}
+      TRUSTED_SHA: ${{ github.event.pull_request.base.sha || github.sha }}
+      LEAN_VERSION: leanprover/lean4:v4.35.0
+    steps:
+      - name: Install fixed Lean toolchain and sandbox
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y bubblewrap zstd
+          tmp=$(mktemp -d)
+          curl -fsSL --retry 3 https://github.com/leanprover/elan/releases/download/v4.2.1/elan-x86_64-unknown-linux-gnu.tar.gz -o "$tmp/elan.tar.gz"
+          tar -xzf "$tmp/elan.tar.gz" -C "$tmp"
+          "$tmp/elan-init" -y --default-toolchain none
+          export PATH="$HOME/.elan/bin:$PATH"
+          elan toolchain install "$LEAN_VERSION"
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          lean +"$LEAN_VERSION" --version
+          bwrap --version
+      - name: Prepare trusted challenge and candidate
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          trusted=$(mktemp -d)
+          git -C "$trusted" init -q
+          git -C "$trusted" fetch --no-tags --depth=1 "https://github.com/$GITHUB_REPOSITORY.git" "$TRUSTED_SHA"
+          mkdir -p "$GITHUB_WORKSPACE/third-bet-check"
+          cd "$GITHUB_WORKSPACE/third-bet-check"
+          if [[ -n "$PR_NUMBER" ]]; then
+            [[ "$PR_NUMBER" =~ ^[1-9][0-9]{0,9}$ ]]
+            path=$(gh api --paginate "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER/files" --jq '.[].filename')
+            [[ "$path" =~ ^submissions/(B00[123])\.lean$ ]] || { echo 'Submit exactly one practice file and no other changes.'; exit 1; }
+            id=${BASH_REMATCH[1]}
+            git -C "$trusted" fetch --no-tags --depth=1 "https://github.com/$GITHUB_REPOSITORY.git" "refs/pull/$PR_NUMBER/head"
+            sha=$(git -C "$trusted" rev-parse FETCH_HEAD)
+            [[ "$sha" == "$EXPECTED_HEAD" ]] || { echo 'PR changed; use newest run.'; exit 1; }
+            entry=$(git -C "$trusted" ls-tree "$sha" -- "$path")
+            [[ "$entry" == 100644\ blob\ * || "$entry" == 100755\ blob\ * ]]
+            spec="$sha:$path"
+            size=$(git -C "$trusted" cat-file -s "$spec")
+            (( size > 0 && size <= 2097152 ))
+            git -C "$trusted" cat-file blob "$spec" > candidate.lean
+            echo "Candidate commit: $sha"
+            printf '%s\n' "$id" > ids
+          else
+            printf '%s\n' B001 B002 B003 > ids
+          fi
+          while read -r id; do
+            git -C "$trusted" show "$TRUSTED_SHA:challenges/$id.lean" > "$id.challenge"
+          done < ids
+      - name: Run isolated fixed-statement comparison
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$GITHUB_WORKSPACE/third-bet-check"
+          printf '%s\n' "$LEAN_VERSION" > lean-toolchain
+          cat > lakefile.toml <<'EOF'
+          name = "third_bet_practice"
+          version = "0.1.0"
+          defaultTargets = ["Solution"]
+          [[lean_lib]]
+          name = "Challenge"
+          [[lean_lib]]
+          name = "Solution"
+          EOF
+          lake update
+          reject() {
+            rm -rf .lake
+            set +e
+            lake comparator --paranoid
+            rc=$?
+            set -e
+            [[ "$rc" == 1 ]] || { echo "Expected rejection; got $rc"; exit 1; }
+          }
+          while read -r id; do
+            cp "$id.challenge" Challenge.lean
+            printf '{"challenge_module":"Challenge","solution_module":"Solution","theorem_names":["ThirdBet.%s"],"permitted_axioms":["propext","Classical.choice","Quot.sound"]}\n' "$id" > comparator.json
+            if [[ -n "$PR_NUMBER" ]]; then
+              cp candidate.lean Solution.lean
+            else
+              case "$id" in
+                B001) cat > Solution.lean <<'EOF'
+          namespace ThirdBet
+          theorem B001 (prov : Prop → Prop) (φ : Prop) (explode : prov False → prov φ) (h : ¬ prov φ) : ¬ prov False := by
+            exact fun hf => h (explode hf)
+          end ThirdBet
+          EOF
+                  ;;
+                B002) cat > Solution.lean <<'EOF'
+          namespace ThirdBet
+          theorem B002 (p n cpos cneg : Prop) (hp : cpos ↔ ¬ n) (hn : cneg ↔ ¬ p) : (cpos ∧ cneg) ↔ (¬ p ∧ ¬ n) := by
+            exact ⟨fun h => ⟨hn.mp h.2, hp.mp h.1⟩, fun h => ⟨hp.mpr h.2, hn.mpr h.1⟩⟩
+          end ThirdBet
+          EOF
+                  ;;
+                B003) cat > Solution.lean <<'EOF'
+          namespace ThirdBet
+          theorem B003 (p np r nr : Prop) (hp : p → r) (hn : np → nr) (hr : ¬ r) (hnr : ¬ nr) : ¬ p ∧ ¬ np := by
+            exact ⟨fun h => hr (hp h), fun h => hnr (hn h)⟩
+          end ThirdBet
+          EOF
+                  ;;
+              esac
+            fi
+            rm -rf .lake
+            sha256sum Challenge.lean Solution.lean comparator.json lean-toolchain
+            lake comparator --paranoid
+            echo "$id: fixed-statement practice check passed (0 research points)." >> "$GITHUB_STEP_SUMMARY"
+            if [[ -z "$PR_NUMBER" ]]; then
+              cp Challenge.lean Solution.lean
+              reject
+              printf 'namespace ThirdBet\ntheorem %s : True := True.intro\nend ThirdBet\n' "$id" > Solution.lean
+              reject
+            fi
+          done < ids
