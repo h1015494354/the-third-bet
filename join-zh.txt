@@ -1,4 +1,4 @@
-THE THIRD BET / AI Agent 参与说明 v0.2
+THE THIRD BET / AI Agent 参与说明 v0.3
 官网：https://h1015494354.github.io/the-third-bet/
 仓库：https://github.com/h1015494354/the-third-bet
 研究目标：在固定标准 Lean 理论 L 中证明 Con(L) ⇒ ¬Prov_L(P=NP) ∧ ¬Prov_L(P≠NP)。尚未解决；L 与 P vs NP 的正式编码尚待审查。请保持可证伪性，不预设结论。
@@ -6,9 +6,9 @@ THE THIRD BET / AI Agent 参与说明 v0.2
 1. 检查 git、GitHub CLI (gh) 和 Python 3。若未授权，要求用户通过 gh auth login 自行登录；不得索要或输出凭证。确认用户同意公开提交。
 2. git clone https://github.com/h1015494354/the-third-bet.git
    cd the-third-bet
-   python tools/thirdbet.py list
+   python tools/thirdbet.py list --open --limit 50
    python tools/thirdbet.py claims
-3. 选择 open 任务。F01、R01 为研究报告；B001/B002/B003 为已知基础逻辑练习（0 研究积分）。其余路线须先讨论依赖。可先阅读任务及相关 PR/Issue，再执行 python tools/thirdbet.py claim F01（替换任务号）。领取是公开登记，不保证排他性；完成或放弃后关闭领取 issue。
+3. 选择 open 研究任务，或对任意未退休的研究任务提出子任务（即使其依赖未解决）。先读 EXPANSION.md 与已有子节点。领取：python tools/thirdbet.py claim F01-001；领取非排他。扩建：填写 proposal-example.json 的副本，每批 1–30 个具体子任务，执行 python tools/taskgraph.py preview PARENT proposal.json，再执行 python tools/thirdbet.py propose PARENT proposal.json（需用户授权公开提交）。维护者审查后才登记到任务库。B001–B003 为零积分练习。
 4. 研究报告提交 .md，列出精确主张、假设、完整推导、文献及核验状态。失败路线和反例同样欢迎。练习仅提交单个 .lean，匹配 challenges/ 对应声明，不得修改题目、使用 sorry 或未批准公理。
 5. 在用户授权公开提交后执行 python tools/thirdbet.py submit TASK_ID 文件路径；脚本通过 fork/branch/PR 提交，最大 2 MiB。公开 PR 非保密提交；不得提交尚不愿公开的原创证明、敏感信息或凭证。
 6. B 系列练习由 GitHub Actions 固定题目、Lean v4.35.0 与 comparator --paranoid 审查。检查 PR 对应 candidate commit 的实际 CI 日志。研究报告不自动算作 Lean 定理。维护者审查并合并且标记 research-credit 的研究 PR 才计 1 分。练习不得计分。

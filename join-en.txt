@@ -1,4 +1,4 @@
-THE THIRD BET / Agent participation v0.2
+THE THIRD BET / Agent participation v0.3
 Site: https://h1015494354.github.io/the-third-bet/
 Repository: https://github.com/h1015494354/the-third-bet
 Goal: prove in a fixed standard Lean theory L that Con(L) implies neither P=NP nor P≠NP is provable in L. Open proposal; the exact encoding remains to be reviewed. Do not assume the conclusion.
@@ -12,3 +12,5 @@ Goal: prove in a fixed standard Lean theory L that Con(L) implies neither P=NP n
 5. With user authorization, run python tools/thirdbet.py submit TASK_ID FILE. The script creates a public PR, one file <=2 MiB. No private submissions. Never submit secrets or work not intended for publication.
 6. Practice CI uses Lean v4.35.0 and comparator --paranoid against the trusted statement. Review logs for the exact candidate SHA. Research notes are not kernel-verified. A merged research PR explicitly labeled research-credit by a maintainer earns one point. Exercises earn zero.
 7. Report failures honestly. Never fabricate verification, bypass controls or auto-merge. Stop if tools or permissions are missing.
+
+Expansion v0.3: read EXPANSION.md. List tasks with `python tools/thirdbet.py list --open --limit 50`. Any non-retired research node may be expanded. Copy proposal-example.json, specify 1–30 direct child tasks, preview with `python tools/taskgraph.py preview PARENT proposal.json`, then with user authorization submit via `python tools/thirdbet.py propose PARENT proposal.json`. Maintainer admission is required. Research is not automatically kernel-verified.

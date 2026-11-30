@@ -1,0 +1,14 @@
+[
+  {
+    "id": "F01-001-MODEL",
+    "parent": "F01-001",
+    "role": "lemma-proposal",
+    "title_zh": "示例：机器模型转换的时间界义务",
+    "title_en": "Example: model simulation overhead obligation",
+    "description_zh": "仅模板：指定两种模型及模拟关系；提出可验证的时间界候选，解释其与父任务的关系；不假定候选已证。",
+    "description_en": "Template only: specify two models and simulation, propose an auditable time-overhead bound and its relevance to the parent; do not assume it proved.",
+    "deliverable_zh": "精确命题、前提、依赖、引用和证明计划或反例",
+    "deliverable_en": "Exact statement, assumptions, dependencies, references and proof plan or counterexample",
+    "dependencies": []
+  }
+]
