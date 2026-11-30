@@ -1,0 +1,154 @@
+name: Third Bet Lean verification
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/lean-verify.yml'
+  workflow_dispatch:
+    inputs:
+      pr_number:
+        description: 'Public PR number (empty = self-test)'
+        required: false
+        default: ''
+        type: string
+  pull_request_target:
+    branches: [main]
+    types: [opened, synchronize, reopened]
+    paths:
+      - 'submissions/T001.lean'
+
+# Never give this workflow write privileges, repository secrets, or a self-hosted runner.
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-22.04
+    timeout-minutes: 20
+    env:
+      PR_NUMBER: ${{ github.event.pull_request.number || inputs.pr_number || '' }}
+      EXPECTED_HEAD: ${{ github.event.pull_request.head.sha || '' }}
+      LEAN_VERSION: leanprover/lean4:v4.35.0
+    steps:
+      # No checkout of PR code, no actions from the PR, no repository secrets.
+      - name: Install fixed Lean toolchain and sandbox
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y bubblewrap zstd
+          tmp=$(mktemp -d)
+          curl -fsSL --retry 3 https://github.com/leanprover/elan/releases/download/v4.2.1/elan-x86_64-unknown-linux-gnu.tar.gz -o "$tmp/elan.tar.gz"
+          tar -xzf "$tmp/elan.tar.gz" -C "$tmp"
+          "$tmp/elan-init" -y --default-toolchain none
+          export PATH="$HOME/.elan/bin:$PATH"
+          elan toolchain install "$LEAN_VERSION"
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          lean +"$LEAN_VERSION" --version
+          bwrap --version
+      - name: Create trusted challenge and inspect submitted source
+        shell: bash
+        run: |
+          set -euo pipefail
+          work="$GITHUB_WORKSPACE/third-bet-check"
+          mkdir -p "$work"
+          cd "$work"
+          printf '%s\n' "$LEAN_VERSION" > lean-toolchain
+          cat > lakefile.toml <<'EOF'
+          name = "third_bet_check"
+          version = "0.1.0"
+          defaultTargets = ["Solution"]
+
+          [[lean_lib]]
+          name = "Challenge"
+
+          [[lean_lib]]
+          name = "Solution"
+          EOF
+          cat > comparator.json <<'EOF'
+          {
+            "challenge_module": "Challenge",
+            "solution_module": "Solution",
+            "theorem_names": ["ThirdBet.T001"],
+            "permitted_axioms": ["propext", "Classical.choice", "Quot.sound"]
+          }
+          EOF
+          cat > Challenge.lean <<'EOF'
+          -- Trusted statement; the placeholder is ONLY in the challenge.
+          namespace ThirdBet
+          theorem T001 (P Q F : Prop) (hp : P → F) (hq : Q → F)
+              (hc : ¬ F) : ¬ P ∧ ¬ Q := by
+            sorry
+          end ThirdBet
+          EOF
+          # The dependency manifest and configuration are fixed BEFORE reading submissions.
+          lake update
+          rm -rf .lake
+          if [[ -z "$PR_NUMBER" ]]; then
+            cat > Solution.lean <<'EOF'
+          namespace ThirdBet
+          theorem T001 (P Q F : Prop) (hp : P → F) (hq : Q → F)
+              (hc : ¬ F) : ¬ P ∧ ¬ Q := by
+            exact ⟨fun p => hc (hp p), fun q => hc (hq q)⟩
+          end ThirdBet
+          EOF
+          else
+            [[ "$PR_NUMBER" =~ ^[1-9][0-9]{0,9}$ ]] || { echo 'Invalid PR number'; exit 1; }
+            # Fetch Git objects only. Never checkout, build, or source the PR tree.
+            obj=$(mktemp -d)
+            git -C "$obj" init -q
+            git -C "$obj" fetch --no-tags --depth=1 "https://github.com/$GITHUB_REPOSITORY.git" "refs/pull/$PR_NUMBER/head"
+            sha=$(git -C "$obj" rev-parse FETCH_HEAD)
+            if [[ -n "$EXPECTED_HEAD" && "$sha" != "$EXPECTED_HEAD" ]]; then
+              echo 'PR changed while verification was starting; re-run the new event.'
+              exit 1
+            fi
+            entry=$(git -C "$obj" ls-tree "$sha" -- submissions/T001.lean)
+            [[ "$entry" == 100644\ blob\ * || "$entry" == 100755\ blob\ * ]] || { echo 'Expected a regular Lean source file'; exit 1; }
+            spec="$sha:submissions/T001.lean"
+            size=$(git -C "$obj" cat-file -s "$spec")
+            (( size > 0 && size <= 2097152 )) || { echo 'Submission must be at most 2 MiB'; exit 1; }
+            git -C "$obj" cat-file blob "$spec" > Solution.lean
+            echo "Candidate commit: $sha"
+          fi
+          sha256sum Challenge.lean comparator.json Solution.lean lean-toolchain
+      - name: Sandbox and compare proof using multiple kernels
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$GITHUB_WORKSPACE/third-bet-check"
+          # Do not disable the sandbox. No cache and no untrusted dependency changes.
+          lake comparator --paranoid
+          if [[ -z "$PR_NUMBER" ]]; then
+            echo 'Positive infrastructure self-test passed; not a P vs NP research result.' >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "Candidate for T001 passed the fixed challenge comparison (PR #$PR_NUMBER). Manual review still required." >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - name: Negative self-tests (reject placeholder and changed statement)
+        if: env.PR_NUMBER == ''
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$GITHUB_WORKSPACE/third-bet-check"
+          reject() {
+            rm -rf .lake
+            set +e
+            lake comparator --paranoid
+            rc=$?
+            set -e
+            if [[ "$rc" != 1 ]]; then
+              echo "Expected explicit rejection (1), got $rc"
+              exit 1
+            fi
+          }
+          cp Challenge.lean Solution.lean
+          reject
+          cat > Solution.lean <<'EOF'
+          namespace ThirdBet
+          theorem T001 : True := True.intro
+          end ThirdBet
+          EOF
+          reject
+          echo 'Negative infrastructure self-tests passed (placeholder and statement change rejected).' >> "$GITHUB_STEP_SUMMARY"
