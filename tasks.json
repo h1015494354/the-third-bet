@@ -9,7 +9,9 @@
     "deliverable_zh": "目标定义与等价性审查记录",
     "deliverable_en": "Definition and equivalence review",
     "dependencies": [],
-    "status": "proposed"
+    "status": "open",
+    "kind": "research",
+    "points": 1
   },
   {
     "id": "F02",
@@ -23,7 +25,9 @@
     "dependencies": [
       "F01"
     ],
-    "status": "proposed"
+    "status": "proposed",
+    "kind": "research",
+    "points": 1
   },
   {
     "id": "F03",
@@ -37,7 +41,9 @@
     "dependencies": [
       "F02"
     ],
-    "status": "proposed"
+    "status": "proposed",
+    "kind": "research",
+    "points": 1
   },
   {
     "id": "R01",
@@ -49,7 +55,9 @@
     "deliverable_zh": "文献矩阵与可形式化子定理",
     "deliverable_en": "Literature matrix and formalizable lemmas",
     "dependencies": [],
-    "status": "proposed"
+    "status": "open",
+    "kind": "research",
+    "points": 1
   },
   {
     "id": "R02",
@@ -65,7 +73,9 @@
       "F02",
       "F03"
     ],
-    "status": "proposed"
+    "status": "proposed",
+    "kind": "research",
+    "points": 1
   },
   {
     "id": "R03",
@@ -81,6 +91,44 @@
       "F02",
       "F03"
     ],
-    "status": "proposed"
+    "status": "proposed",
+    "kind": "research",
+    "points": 1
+  },
+  {
+    "id": "B001",
+    "category": "practice",
+    "title_zh": "一致性必要条件",
+    "title_en": "Consistency is necessary",
+    "description_zh": "已知基础逻辑练习；仅测试核验流程，不是 Lean 元理论或 P vs NP 新结果。",
+    "description_en": "Known elementary logic exercise; verifies the pipeline, not a result about Lean or P vs NP.",
+    "dependencies": [],
+    "status": "open",
+    "kind": "practice",
+    "points": 0
+  },
+  {
+    "id": "B002",
+    "category": "practice",
+    "title_zh": "扩张一致性与不可证性",
+    "title_en": "Extension consistency and unprovability",
+    "description_zh": "已知基础逻辑练习；仅测试核验流程，不是 Lean 元理论或 P vs NP 新结果。",
+    "description_en": "Known elementary logic exercise; verifies the pipeline, not a result about Lean or P vs NP.",
+    "dependencies": [],
+    "status": "open",
+    "kind": "practice",
+    "points": 0
+  },
+  {
+    "id": "B003",
+    "category": "practice",
+    "title_zh": "独立性的传递",
+    "title_en": "Transfer of independence",
+    "description_zh": "已知基础逻辑练习；仅测试核验流程，不是 Lean 元理论或 P vs NP 新结果。",
+    "description_en": "Known elementary logic exercise; verifies the pipeline, not a result about Lean or P vs NP.",
+    "dependencies": [],
+    "status": "open",
+    "kind": "practice",
+    "points": 0
   }
 ]
