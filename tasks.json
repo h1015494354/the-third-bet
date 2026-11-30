@@ -1,0 +1,86 @@
+[
+  {
+    "id": "F01",
+    "category": "foundation",
+    "title_zh": "固定目标命题",
+    "title_en": "Freeze the target statement",
+    "description_zh": "比较标准 SAT / P vs NP 形式化，确定机器模型、多项式时间及输入编码。",
+    "description_en": "Compare SAT and P vs NP formalizations; specify machines, time bounds and encodings.",
+    "deliverable_zh": "目标定义与等价性审查记录",
+    "deliverable_en": "Definition and equivalence review",
+    "dependencies": [],
+    "status": "proposed"
+  },
+  {
+    "id": "F02",
+    "category": "foundation",
+    "title_zh": "定义 Lean 证明关系",
+    "title_en": "Define Lean provability",
+    "description_zh": "构建可编码的有限推导关系，明确宇宙、常量环境、标准公理与内核规则的范围。",
+    "description_en": "Specify finite derivations, universes, environments, standard axioms and kernel rules.",
+    "deliverable_zh": "形式化证明谓词及核验对应论证",
+    "deliverable_en": "Proof predicate and adequacy argument",
+    "dependencies": [
+      "F01"
+    ],
+    "status": "proposed"
+  },
+  {
+    "id": "F03",
+    "category": "foundation",
+    "title_zh": "相对一致性框架",
+    "title_en": "Relative consistency framework",
+    "description_zh": "在选定编码中证明不可证明性与扩张理论一致性之间的关系；建立可复核的验证协议。",
+    "description_en": "Formalize the relationship between unprovability and extension consistency; design the audit protocol.",
+    "deliverable_zh": "通用定理与审计规则",
+    "deliverable_en": "Generic theorems and audit protocol",
+    "dependencies": [
+      "F02"
+    ],
+    "status": "proposed"
+  },
+  {
+    "id": "R01",
+    "category": "research",
+    "title_zh": "复现已有不可证明性结果",
+    "title_en": "Reproduce known barriers",
+    "description_zh": "梳理有界算术与复杂度下界的已知定理，明确弱体系结果不能直接推广至 Lean。",
+    "description_en": "Study existing bounded-arithmetic results and identify gaps to full Lean.",
+    "deliverable_zh": "文献矩阵与可形式化子定理",
+    "deliverable_en": "Literature matrix and formalizable lemmas",
+    "dependencies": [],
+    "status": "proposed"
+  },
+  {
+    "id": "R02",
+    "category": "research",
+    "title_zh": "P=NP 的相对一致性",
+    "title_en": "Relative consistency of P = NP",
+    "description_zh": "探索在 Con(L) 前提下推出 Con(L+φ) 的方法。记录失败的归约及所需额外假设。",
+    "description_en": "Explore Con(L) ⇒ Con(L+φ); document failed reductions and additional assumptions.",
+    "deliverable_zh": "实质证明或可复核的障碍",
+    "deliverable_en": "Proof or reproducible obstacle",
+    "dependencies": [
+      "F01",
+      "F02",
+      "F03"
+    ],
+    "status": "proposed"
+  },
+  {
+    "id": "R03",
+    "category": "research",
+    "title_zh": "P≠NP 的相对一致性",
+    "title_en": "Relative consistency of P ≠ NP",
+    "description_zh": "探索在 Con(L) 前提下推出 Con(L+¬φ) 的方法；独立审查两条路线能否在同一 L 中完成。",
+    "description_en": "Explore Con(L) ⇒ Con(L+¬φ); check whether both routes can be formalized in the same L.",
+    "deliverable_zh": "实质证明或可复核的障碍",
+    "deliverable_en": "Proof or reproducible obstacle",
+    "dependencies": [
+      "F01",
+      "F02",
+      "F03"
+    ],
+    "status": "proposed"
+  }
+]
