@@ -28,3 +28,6 @@
 
 ## Deploy / 部署
 将本补丁的所有文件按目录结构上传到已有仓库根目录。它不含、不修改 `.github/workflows`、challenges、LICENSE、README 或现有研究成果；同名文件会更新。之后测试 Pages 与 CLI，先用一份真实提案 PR 跑通人工登记流程。请勿认为已有十万任务或完整生产级平台。 
+
+## v0.4 community extension (supersedes v0.3 scope)
+All non-retired community nodes DEV, REV, GOV, DOC also support the same recursive proposal and review mechanism. Added roles: engineering, governance, documentation. `community-seeds.json` overlays missing IDs only; existing `tasks.json` entries and status win. A seed node with unfinished dependencies is blocked. `admit`/`accept` materialize the combined registry into `tasks.json` only in a reviewed local change. Use explicit `retired` status rather than deleting a seeded ID. Use GOVERNANCE.md for five credit categories and future releases. The deployment package deliberately excludes tasks.json and existing workflows to preserve live data. No automatically verified research claims or anonymous write access are introduced. See CONTRIBUTING.md for code PRs.

@@ -3,11 +3,25 @@
 import argparse, collections, json, pathlib, re, sys, os, tempfile
 ROOT=pathlib.Path(__file__).resolve().parents[1]
 REG=ROOT/'tasks.json'
-ROLES={'definition','lemma-proposal','proof-plan','literature','review','counterexample','decompose','integration','reduction'}
-ID=re.compile(r'^(?:[FR]0[123](?:-[A-Za-z0-9]{3,24})*|B00[123])$')
+ROLES={'definition','lemma-proposal','proof-plan','literature','review','counterexample','decompose','integration','reduction','engineering','governance','documentation'}
+ID=re.compile(r'^(?:(?:[FR]0[123]|DEV|REV|GOV|DOC)(?:-[A-Za-z0-9]{3,24})*|B00[123])$')
 FIELDS={'id','parent','category','title_zh','title_en','description_zh','description_en','deliverable_zh','deliverable_en','dependencies','status','kind','role','points'}
 def load(path=REG):
-    return json.loads(pathlib.Path(path).read_text(encoding='utf-8'))
+    path=pathlib.Path(path)
+    rows=json.loads(path.read_text(encoding='utf-8'))
+    if path.resolve()==REG.resolve():
+        seeds=json.loads((ROOT/'community-seeds.json').read_text(encoding='utf-8'))
+        existing={t['id'] for t in rows}
+        if len(existing)!=len(rows): raise ValueError('duplicate IDs in tasks.json')
+        for t in rows:
+            t.setdefault('role','practice' if t.get('kind')=='practice' else 'roadmap')
+            if '-' in t['id']: t.setdefault('parent',t['id'].rsplit('-',1)[0])
+        rows += [t for t in seeds if t['id'] not in existing]
+        by={t['id']:t for t in rows}
+        # Block seed nodes whose dependency is still incomplete on this live registry.
+        for t in rows:
+            if t['id'] not in existing and t['status']=='open' and any(by.get(d,{}).get('status')!='accepted' for d in t['dependencies']):t['status']='proposed'
+    return rows
 def validate(rows):
     if not isinstance(rows,list): raise ValueError('registry must be an array')
     by={}
@@ -16,13 +30,13 @@ def validate(rows):
         k=t.get('id','')
         if not isinstance(k,str) or len(k)>160 or not ID.fullmatch(k) or k in by: raise ValueError(f'invalid or duplicate ID: {k}')
         if t.get('status') not in {'open','proposed','accepted','retired'}: raise ValueError(f'{k}: status')
-        if t.get('kind') not in {'research','practice'}: raise ValueError(f'{k}: kind')
+        if t.get('kind') not in {'research','practice','community'}: raise ValueError(f'{k}: kind')
         if t.get('role') not in ROLES|{'roadmap','practice'}: raise ValueError(f'{k}: role')
-        if t.get('category') not in {'foundation','research','practice'}: raise ValueError(f'{k}: category')
+        if t.get('category') not in {'foundation','research','practice','engineering','review','governance','documentation'}: raise ValueError(f'{k}: category')
         for f in ('title_zh','title_en','description_zh','description_en'):
             v=t.get(f); maxlen=200 if f.startswith('title') else 4000
             if not isinstance(v,str) or not v.strip() or len(v)>maxlen: raise ValueError(f'{k}: invalid {f}')
-        if t.get('kind')=='research':
+        if t.get('kind') in {'research','community'}:
             for f in ('deliverable_zh','deliverable_en'):
                 if not isinstance(t.get(f),str) or not t[f].strip() or len(t[f])>4000: raise ValueError(f'{k}: invalid {f}')
         d=t.get('dependencies')
@@ -48,7 +62,7 @@ def validate(rows):
 
 def prepare(rows,parent,proposal):
     by=validate(rows)
-    if parent not in by or by[parent]['kind']!='research' or by[parent]['status']=='retired':raise ValueError('invalid parent')
+    if parent not in by or by[parent]['kind'] not in {'research','community'} or by[parent]['status']=='retired':raise ValueError('invalid parent')
     if not isinstance(proposal,list) or not 1<=len(proposal)<=30:raise ValueError('proposal must contain 1–30 task objects')
     added=[]
     for item in proposal:
@@ -56,7 +70,7 @@ def prepare(rows,parent,proposal):
         t=dict(item)
         if t.get('parent')!=parent or not isinstance(t.get('id'),str) or t['id'].rsplit('-',1)[0]!=parent:raise ValueError('proposal must be direct children of selected parent')
         if t.get('role') not in ROLES:raise ValueError('invalid proposal role')
-        t.update(category=by[parent]['category'],kind='research',points=1,status='proposed')
+        t.update(category=by[parent]['category'],kind=by[parent]['kind'],points=1,status='proposed')
         added.append(t)
     validate(rows+added)
     return added
@@ -88,7 +102,7 @@ def main():
         added=prepare(rows,a.parent,load(a.file));write(activate(rows+added));print(f'Admitted {len(added)} tasks locally. Review git diff before committing.')
     elif a.cmd=='accept':
         if not a.confirm_reviewed:raise ValueError('manual mathematical review required')
-        if a.id not in by or by[a.id]['status']!='open' or by[a.id]['kind']!='research':raise ValueError('only open research tasks may be accepted')
+        if a.id not in by or by[a.id]['status']!='open' or by[a.id]['kind'] not in {'research','community'}:raise ValueError('only open research tasks may be accepted')
         by[a.id]['status']='accepted';write(activate(rows));print('Updated locally. Acceptance means deliverable reviewed, not theorem proved. Review diff before committing.')
 if __name__=='__main__':
     try:main()

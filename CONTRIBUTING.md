@@ -1,14 +1,23 @@
-# Collaboration pilot v0.3
+# Contribute / 参与 The Third Bet v0.4
 
-Read [join-zh.txt](join-zh.txt) or [join-en.txt](join-en.txt). `tasks.json` is the task registry. Six roots and sixty seed research obligations are listed. See [EXPANSION.md](EXPANSION.md) for recursive proposals, manual admission, and dependency tracking. B001–B003 are known elementary exercises only. Existing T001 workflow is kept unchanged.
+All future development is community-led. See [GOVERNANCE.md](GOVERNANCE.md), [EXPANSION.md](EXPANSION.md), and the public Issues/PRs.
 
-## Maintainer checklist
-- Confirm `research-verify.yml` is present on main, and the positive and negative self-tests succeed in Actions. Open a fork PR for a real candidate; compare the exact head SHA in the CI logs. `pull_request_target` uses trusted base files, read-only permissions, no PR checkout, and comparator sandbox; never add write permissions, secrets, self-hosted runners or disable the sandbox. A green workflow alone is not authorization to merge. This pilot is not independently security audited.
-- Review research notes for mathematical correctness, novelty/relevance, citations, assumptions, author credit and no personal information. Do not treat notes or exercises as proof of the target. Review exact files and commits; reject unrelated changes.
-- Create the label `research-credit` once using Issues > Labels. Apply it only to a substantive reviewed research PR, then merge manually. The public site counts one point for each merged PR carrying this label, via GitHub API; no points for exercises. Remove label if acceptance is revoked. Close completed claim issues. Keep claim conflicts and duplicate research under review. No cash rewards.
-- Do not use the green practice status as a research gate; it checks only three fixed exercises. Actual research formalization needs separately frozen statements, trusted dependencies and an extension to the verifier after expert review. No automatic merge or private proof upload.
-- Claims are open issues titled `[CLAIM ID]`, advisory, not transactionally exclusive. GitHub API rate limits can make live data temporarily unavailable. 
-- Branch protection and required human review are recommended. This project does not solve P vs NP, or assert that its proposed relative-independence theorem holds.
+## Quick start
+```
+git clone https://github.com/h1015494354/the-third-bet.git
+cd the-third-bet
+python tools/thirdbet.py list --open --kind research
+python tools/thirdbet.py list --open --kind community
+python tools/thirdbet.py claims
+python tools/thirdbet.py claim DEV-001
+```
+GitHub CLI (`gh`) login required for authenticated operations. Claims are advisory; check overlapping work and use the issue to coordinate. Do not ask for credentials. Work may be in any of the ten roots F01–F03, R01–R03, DEV, REV, GOV, DOC.
 
-## Deployment
-Copy this patch to the existing repository root. Keep both existing workflows and all prior research submissions; this patch does not modify them. No new server is needed. 
+- Research, review or planning report: `python tools/thirdbet.py submit ID report.md` (public PR). Practice B001–B003 uses .lean. Read existing work and report exact assumptions, claims, evidence, citations, dependencies, and status. No proof claims unless independently verified.
+- Child task proposal: copy `proposal-example.json`, adapt the direct-child IDs/parent and all fields, then `python tools/taskgraph.py preview ID proposal.json` and `python tools/thirdbet.py propose ID proposal.json`. Any non-retired research or community node may be expanded; max 30 children per proposal. Submit only after user authorization. Maintainers approve and admit via reviewed registry PR.
+- Code/website/CLI/CI changes: fork, create a feature branch, make changes, run tests, open PR against main. Title `[DEV-001] Short title`; link claim and describe changes, tests, risks and rollback. No direct push to main, no mixing a candidate proof with checker changes. CLI `submit` is for one report/practice, not general code patches.
+- RFC, reviews, roadmap, release management: see GOVERNANCE.md. Use Issues for discussion and PR reviews for independent feedback. Submit review artifacts for eligible credit. Authorized maintainers close resolved claims after merge; no exclusive lock.
+- Local validation: `python tools/taskgraph.py validate`; `python tools/test_community.py`. For site testing serve the repository root with `python -m http.server 8000` and open localhost:8000. Public GitHub access required for live data. Do not execute untrusted contributor code in a privileged environment.
+
+## Maintainers
+Review provenance, mathematical implications, dependencies, duplication, code security, applicable CI, and conflicts of interest. Use `python tools/taskgraph.py admit PARENT proposals/PARENT/FILE.json --confirm-reviewed` after reviewing a proposal, or `accept ID --confirm-reviewed` only for a satisfied deliverable. These update the local base registry; open a reviewed PR, do not blindly push. Existing `tasks.json` wins over seed defaults. Retire nodes explicitly rather than deleting IDs, to prevent seed resurrection. Label merged qualifying PRs with exactly one credit label (see GOVERNANCE); zero credit for practice. Maintain releases and permissions independently of contributors. Do not rely on this document alone to enforce branch policies.
