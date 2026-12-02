@@ -1,0 +1,91 @@
+name: Third Bet review queue
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17,47 * * * *'
+  push:
+    branches: [main]
+    paths: ['.github/workflows/review-queue.yml']
+permissions:
+  contents: read
+  pull-requests: read
+  issues: write
+concurrency:
+  group: third-bet-review-queue
+  cancel-in-progress: false
+jobs:
+  reconcile:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      # No checkout, third-party actions, PR code, or interpolation of PR text into shell.
+      - name: Reconcile public review tasks
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import json, os, re, urllib.request
+          from urllib.parse import urlencode
+          repo = os.environ['GITHUB_REPOSITORY']
+          root = 'https://api.github.com/repos/' + repo
+          title_re = re.compile(r'^\[REVIEW PR #(\d+)\] ([0-9a-f]{40})$')
+          def api(path, method='GET', data=None):
+              req = urllib.request.Request(root + path, method=method,
+                  headers={'Authorization':'Bearer '+os.environ['GH_TOKEN'],
+                           'Accept':'application/vnd.github+json',
+                           'X-GitHub-Api-Version':'2022-11-28',
+                           'User-Agent':'Third-Bet-Review-Queue'},
+                  data=None if data is None else json.dumps(data).encode())
+              if data is not None: req.add_header('Content-Type','application/json')
+              with urllib.request.urlopen(req, timeout=30) as r:
+                  return json.load(r)
+          def pages(path, **params):
+              page = 1
+              while True:
+                  batch = api(path+'?'+urlencode(dict(params, per_page=100, page=page)))
+                  yield from batch
+                  if len(batch)<100: return
+                  page += 1
+          def key(issue):
+              if issue.get('pull_request') or issue.get('user',{}).get('login') != 'github-actions[bot]': return None
+              m=title_re.fullmatch(issue.get('title',''))
+              return (int(m[1]),m[2]) if m else None
+          def body(pr):
+              n=pr['number']; sha=pr['head']['sha']; author=pr['user']['login']
+              return f'''Independent review task / 独立审查任务
+          
+          Target: https://github.com/{repo}/pull/{n}
+          Exact revision: `{sha}`
+          Submitter: @{author}
+          
+          1. Comment here to register a review claim (advisory, not exclusive). The PR author must not review their own work or use another account to simulate independence.
+          2. Inspect the exact revision, statement, dependencies, assumptions, evidence, reproducibility and relevance. For Lean, check the frozen statement and transitive axioms; reproduce only in a safe environment without repository credentials. For code, inspect tests and security. A passing practice CI is not a research proof.
+          3. Submit findings as a native PR review on the target PR. Include the exact SHA, specific findings, reproduction commands/results, and verdict (recommend approval / request changes / blocked). Non-maintainer reviews are advisory. Report failures honestly.
+          4. Link your review here. An authorized, independent maintainer decides acceptance and credit under GOVERNANCE.md. Do not create a separate PR merely to close this review task; substantive review artifacts are optional and separately reviewed.
+          
+          A new PR revision requires new review. This task is not automatic approval, a proof certification, or a promise of points. / 本任务不是自动批准、数学认证或积分承诺。
+          '''
+          prs = {(p['number'],p['head']['sha']):p for p in pages('/pulls',state='open',base='main')}
+          # Existing manually closed issues remain closed for the same revision.
+          issues = {}
+          for i in pages('/issues',state='all'):
+              k=key(i)
+              if k: issues.setdefault(k,[]).append(i)
+          for k,group in issues.items():
+              if k not in prs:
+                  for i in group:
+                      if i['state']=='open':
+                          api(f"/issues/{i['number']}",'PATCH',{'state':'closed','state_reason':'not_planned'})
+                          print('Archived stale or closed-PR task',i['number'])
+          for k,pr in prs.items():
+              if pr.get('draft'): continue
+              if k in issues:
+                  # Leave all closed tasks untouched: maintainer can reopen them manually if needed.
+                  continue
+              n,sha=k
+              created=api('/issues','POST',{'title':f'[REVIEW PR #{n}] {sha}','body':body(pr)})
+              print('Created review task',created['number'],'for PR',n)
+          print('Queue reconciled; review, merge and credit remain independent human/maintainer decisions.')
+          PY
