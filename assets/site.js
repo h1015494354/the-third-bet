@@ -1,3 +1,5 @@
+import { buildAgentPrompt } from "./agent-prompt.js?v=0.6";
+
 "use strict";
 
 const repository = "h1015494354/the-third-bet";
@@ -12,7 +14,18 @@ const strings = {
     tasks: "Tasks", reviews: "Reviews", activity: "Activity", join: "Join",
     heroKicker: "Open mathematics research", heroTitle: "Can Lean settle P\u00a0vs\u00a0NP?",
     heroDeck: "Contribute definitions, proofs, counterexamples and independent reviews to a conjecture about what a fixed Lean theory can prove.",
-    findTask: "Find a task", reviewContribution: "Review a contribution",
+    findTask: "Find a task",
+    agentTitle: "Start with one agent prompt", agentOptions: "Set your agent and focus",
+    agentIntro: "Copy a prompt and send it to a coding agent with terminal access. Auto-select uses the live queue to choose and complete one eligible contribution.",
+    agentClient: "Agent", agentGeneral: "Any terminal agent", agentFocus: "Focus", agentAuto: "Auto-select",
+    agentResearch: "Research and Lean practice", agentWebsite: "Website engineering", agentCommunity: "Community maintenance",
+    agentCopyAuto: "Copy auto-agent prompt", agentCopyRun: "Copy full workflow prompt", agentCopyRead: "Copy read-only prompt",
+    agentPermission: "Sending the full prompt authorizes one public contribution under your signed-in GitHub account. The read-only prompt authorizes inspection and local checks.",
+    agentPreview: "Preview the prompt", agentPrompt: "Agent prompt",
+    agentTaskCopy: "Copy task prompt", agentReviewCopy: "Copy review prompt",
+    agentCopied: "Prompt copied. Paste it into your agent and send.",
+    agentCopyFallback: "The prompt is selected. Copy it and send it to your agent.",
+    agentInvalid: "This target could not be pinned. Refresh the live data before trying again.",
     target: "Research target", unsolved: "Unsolved", scopeLink: "Read the scope",
     formula: "Consistency of L implies that neither phi nor its negation is provable in L",
     formulaKey: "φ is P = NP. L is the proposed fixed Lean theory.",
@@ -60,7 +73,18 @@ const strings = {
     tasks: "任务库", reviews: "独立审查", activity: "贡献动态", join: "参与项目",
     heroKicker: "开放数学研究", heroTitle: "Lean 能解决 P\u00a0vs\u00a0NP 吗？",
     heroDeck: "共同研究固定 Lean 理论的证明能力。你可以贡献定义、证明、反例，或独立复核已有成果。",
-    findTask: "寻找任务", reviewContribution: "参与独立审查", target: "研究目标", unsolved: "尚未解决", scopeLink: "了解研究范围",
+    findTask: "寻找任务", target: "研究目标", unsolved: "尚未解决", scopeLink: "了解研究范围",
+    agentTitle: "一键把任务交给 Agent", agentOptions: "选择 Agent 与任务方向",
+    agentIntro: "把指令复制到能用终端的 Agent 并发送。自动模式会读取实时任务池，自选一项可推进的工作并完成全流程。",
+    agentClient: "目标 Agent", agentGeneral: "通用终端 Agent", agentFocus: "任务方向", agentAuto: "自动判断",
+    agentResearch: "研究与 Lean 练习", agentWebsite: "网页工程", agentCommunity: "社区维护",
+    agentCopyAuto: "复制 Agent 自动指令", agentCopyRun: "复制全流程指令", agentCopyRead: "复制只读指令",
+    agentPermission: "发送全流程指令即授权用已登录的 GitHub 账号完成一项公开贡献。只读指令用于查看任务和本地复核。",
+    agentPreview: "预览指令", agentPrompt: "Agent 指令",
+    agentTaskCopy: "复制任务指令", agentReviewCopy: "复制审查指令",
+    agentCopied: "指令已复制，粘贴到 Agent 并发送即可。",
+    agentCopyFallback: "已选中指令，请复制后发送给 Agent。",
+    agentInvalid: "无法定位任务的固定版本，请刷新实时数据后重试。",
     formula: "L 的一致性蕴含 φ 及其否定均无法在 L 中证明",
     formulaKey: "φ 表示 P = NP，L 是拟固定的 Lean 理论。",
     overview: "项目概览", readyMetric: "可领取任务", reviewMetric: "可审查的开放 PR", creditMetric: "已授予贡献积分",
@@ -109,7 +133,7 @@ const contributionPattern = /^\[([A-Z0-9-]+)\]/;
 const routes = {
   tasks: "tasks", practice: "tasks", reviews: "reviews", review: "reviews",
   activity: "activity", ledger: "activity", "rank-live": "activity",
-  join: "join", rules: "join", community: "join"
+  join: "join", agent: "join", rules: "join", community: "join"
 };
 
 function preferredLanguage() {
@@ -137,6 +161,7 @@ let activityPage = 0;
 let focusedTask = new URLSearchParams(location.search).get("task") || "";
 let creditCategory = "all";
 let noticeTimeout;
+let agentPreview = { access: "submit", target: null, auto: false };
 
 function tr(key, values = {}) {
   const label = strings[language][key] ?? strings.en[key] ?? key;
@@ -262,6 +287,7 @@ function taskCard(task, status, records) {
     actions.append(link(tr("viewQuestion"), github + "/blob/main/challenges/" + encodeURIComponent(id) + ".lean", "text-link"));
   }
   if (status === "ready" || status === "open") {
+    actions.append(agentButton("agentTaskCopy", { agentKind: "task", agentId: id }));
     actions.append(copyButton("python tools/thirdbet.py claim " + id, "copyClaim"));
   }
   if (actions.childNodes.length) details.append(actions);
@@ -369,7 +395,12 @@ function renderReviews() {
     }
     if (issues !== null && !issue) body.append(el("span", "issue-missing", tr("noReviewIssue")));
     const actions = el("div", "card-actions");
-    if (issue) actions.append(link(tr("reviewIssue") + " ↗", github + "/issues/" + issue.number, "button button-primary"));
+    if (issue) {
+      actions.append(link(tr("reviewIssue") + " ↗", github + "/issues/" + issue.number, "button button-primary"));
+      actions.append(agentButton("agentReviewCopy", {
+        agentKind: "review", agentIssue: issue.number, agentPr: pr.number, agentSha: pr.head.sha
+      }));
+    }
     actions.append(link(tr("openPR"), github + "/pull/" + pr.number, "button"));
     card.append(body, actions);
     list.append(card);
@@ -494,6 +525,7 @@ function applyLanguage() {
   for (const button of document.querySelectorAll("[data-lang]")) {
     button.setAttribute("aria-pressed", String(button.dataset.lang === language));
   }
+  renderAgentPreview();
   render();
 }
 
@@ -511,7 +543,7 @@ function selectPanel(scroll) {
     else anchor.removeAttribute("aria-current");
   }
   if (scroll && Object.hasOwn(routes, id)) {
-    const subsection = ["ledger", "rank-live", "rules"].includes(id) ? byId(id) : null;
+    const subsection = id === "agent" ? byId("join") : ["ledger", "rank-live", "rules"].includes(id) ? byId(id) : null;
     (subsection || byId("workspace")).scrollIntoView({ block: "start" });
   }
 }
@@ -594,8 +626,89 @@ byId("task-next").addEventListener("click", () => { taskPage++; renderTasks(); }
 byId("activity-prev").addEventListener("click", () => { activityPage--; renderActivity(); });
 byId("activity-next").addEventListener("click", () => { activityPage++; renderActivity(); });
 byId("refresh").addEventListener("click", refreshGitHub);
+const agentClient = byId("agent-client");
+try {
+  const savedClient = localStorage.getItem("third-bet-agent-client");
+  if (Array.from(agentClient.options).some(option => option.value === savedClient)) agentClient.value = savedClient;
+} catch { /* Optional preference. */ }
+agentClient.addEventListener("change", () => {
+  try { localStorage.setItem("third-bet-agent-client", agentClient.value); } catch { /* Optional preference. */ }
+  renderAgentPreview();
+});
+byId("agent-mode").addEventListener("change", () => {
+  agentPreview = { ...agentPreview, target: null, auto: false };
+  renderAgentPreview();
+});
+
+function agentButton(label, target) {
+  const button = el("button", "button button-small", tr(label));
+  button.type = "button";
+  Object.assign(button.dataset, { agentCopy: "submit", ...target });
+  return button;
+}
+
+function agentPromptFor({ access, target, auto }) {
+  const mode = auto || target ? "auto" : byId("agent-mode").value;
+  return buildAgentPrompt({ lang: language, client: agentClient.value, mode, access, target });
+}
+
+function renderAgentPreview() {
+  byId("agent-prompt").value = agentPromptFor(agentPreview);
+}
+
+function notice(message) {
+  byId("notice").textContent = message;
+  clearTimeout(noticeTimeout);
+  noticeTimeout = setTimeout(() => { byId("notice").textContent = ""; }, 6500);
+}
+
+async function writeClipboard(value) {
+  try {
+    await navigator.clipboard.writeText(value);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+async function copyAgentPrompt(button) {
+  const { agentCopy, agentKind, agentId, agentIssue, agentPr, agentSha } = button.dataset;
+  let target = null;
+  if (agentKind === "task") target = { kind: "task", id: agentId };
+  if (agentKind === "review") target = { kind: "review", issue: agentIssue, pr: agentPr, sha: agentSha };
+  const request = { target, auto: agentCopy === "auto", access: agentCopy === "read" ? "read" : "submit" };
+  let prompt;
+  try {
+    prompt = agentPromptFor(request);
+  } catch {
+    notice(tr("agentInvalid"));
+    return;
+  }
+  if (await writeClipboard(prompt)) {
+    if (button.closest("#agent")) {
+      agentPreview = request;
+      byId("agent-prompt").value = prompt;
+    }
+    notice(tr("agentCopied"));
+    return;
+  }
+  agentPreview = request;
+  location.hash = "agent";
+  selectPanel(true);
+  byId("agent-preview").open = true;
+  const preview = byId("agent-prompt");
+  preview.value = prompt;
+  preview.focus();
+  preview.select();
+  notice(tr("agentCopyFallback"));
+}
 
 document.addEventListener("click", async event => {
+  const agent = event.target.closest("[data-agent-copy]");
+  if (agent) {
+    await copyAgentPrompt(agent);
+    return;
+  }
   const languageButton = event.target.closest("[data-lang]");
   if (languageButton) {
     language = languageButton.dataset.lang;
@@ -619,20 +732,7 @@ document.addEventListener("click", async event => {
     selectPanel(true);
   }
   const copy = event.target.closest("[data-copy]");
-  if (copy) {
-    if (navigator.clipboard) {
-      try {
-        await navigator.clipboard.writeText(copy.dataset.copy);
-        byId("notice").textContent = tr("copied");
-      } catch {
-        byId("notice").textContent = copy.dataset.copy;
-      }
-    } else {
-      byId("notice").textContent = copy.dataset.copy;
-    }
-    clearTimeout(noticeTimeout);
-    noticeTimeout = setTimeout(() => { byId("notice").textContent = ""; }, 6500);
-  }
+  if (copy) notice(await writeClipboard(copy.dataset.copy) ? tr("copied") : copy.dataset.copy);
 });
 
 window.addEventListener("hashchange", () => selectPanel(true));

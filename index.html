@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Find a research task, reproduce a contribution, and review the conjectural independence of P vs NP in Lean.">
   <title>The Third Bet · Open research in Lean</title>
-  <link rel="stylesheet" href="assets/site.css">
-  <script src="assets/site.js" defer></script>
+  <link rel="stylesheet" href="assets/site.css?v=0.6">
+  <script type="module" src="assets/site.js?v=0.6"></script>
 </head>
 <body id="top">
   <a href="#main" class="skip-link" data-t="skip">Skip to content</a>
@@ -39,9 +39,10 @@
         <h1 id="hero-title" data-t="heroTitle">Can Lean settle<br>P vs NP?</h1>
         <p class="hero-deck" data-t="heroDeck">Contribute definitions, proofs, counterexamples and independent reviews to a conjecture about what a fixed Lean theory can prove.</p>
         <div class="hero-actions">
-          <a class="button button-primary" href="#tasks"><span data-t="findTask">Find a task</span><span aria-hidden="true">↓</span></a>
-          <a class="button button-secondary" href="#reviews"><span data-t="reviewContribution">Review a contribution</span><span aria-hidden="true">↗</span></a>
+          <button class="button button-primary" type="button" data-agent-copy="auto"><span data-t="agentCopyAuto">Copy auto-agent prompt</span><span aria-hidden="true">⧉</span></button>
+          <a class="button button-secondary" href="#tasks"><span data-t="findTask">Find a task</span><span aria-hidden="true">↓</span></a>
         </div>
+        <a class="text-link hero-agent-link" href="#agent" data-t="agentOptions">Set your agent and focus</a>
       </div>
       <div class="conjecture">
         <div class="conjecture-content">
@@ -177,6 +178,40 @@
             </div>
             <a class="text-link" href="https://github.com/h1015494354/the-third-bet/blob/main/CONTRIBUTING.md"><span data-t="contributionGuide">Contribution guide</span> <span aria-hidden="true">↗</span></a>
           </div>
+          <section class="agent-panel" id="agent" aria-labelledby="agent-title">
+            <h3 id="agent-title" data-t="agentTitle">Start with one agent prompt</h3>
+            <p class="agent-description" data-t="agentIntro">Copy a prompt and send it to a coding agent with terminal access. Auto-select uses the live queue to choose and complete one eligible contribution.</p>
+            <div class="agent-fields">
+              <label class="field">
+                <span data-t="agentClient">Agent</span>
+                <select id="agent-client">
+                  <option value="general" data-t="agentGeneral">Any terminal agent</option>
+                  <option value="codex">Codex</option>
+                  <option value="claude">Claude Code</option>
+                  <option value="gemini">Gemini CLI</option>
+                </select>
+              </label>
+              <label class="field">
+                <span data-t="agentFocus">Focus</span>
+                <select id="agent-mode">
+                  <option value="auto" data-t="agentAuto">Auto-select</option>
+                  <option value="research" data-t="agentResearch">Research and Lean practice</option>
+                  <option value="review" data-t="reviewLibrary">Independent review</option>
+                  <option value="website" data-t="agentWebsite">Website engineering</option>
+                  <option value="community" data-t="agentCommunity">Community maintenance</option>
+                </select>
+              </label>
+            </div>
+            <div class="agent-actions">
+              <button class="button button-primary" type="button" data-agent-copy="submit"><span data-t="agentCopyRun">Copy full workflow prompt</span><span aria-hidden="true">⧉</span></button>
+              <button class="button button-secondary" type="button" data-agent-copy="read" data-t="agentCopyRead">Copy read-only prompt</button>
+            </div>
+            <p class="agent-permission" data-t="agentPermission">Sending the full prompt authorizes one public contribution under your signed-in GitHub account. The read-only prompt authorizes inspection and local checks.</p>
+            <details id="agent-preview" class="agent-preview">
+              <summary data-t="agentPreview">Preview the prompt</summary>
+              <textarea id="agent-prompt" rows="9" readonly spellcheck="false" data-label="agentPrompt" aria-label="Agent prompt"></textarea>
+            </details>
+          </section>
           <div class="join-grid">
             <article class="task-card">
               <h3 data-t="chooseTitle">Choose a task</h3>
@@ -209,7 +244,7 @@
     </noscript>
   </main>
   <footer class="shell site-footer">
-    <div><strong>The Third Bet</strong><span class="version">v0.5</span></div>
+    <div><strong>The Third Bet</strong><span class="version">v0.6</span></div>
     <div class="foot-links">
       <a href="https://github.com/h1015494354/the-third-bet">GitHub</a>
       <a href="https://github.com/h1015494354/the-third-bet/blob/main/GOVERNANCE.md" data-t="governance">Governance</a>
