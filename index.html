@@ -1,40 +1,221 @@
 <!doctype html>
-<html lang="zh-CN" data-lang="zh">
+<html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>The Third Bet · P vs NP 独立性开放研究计划</title>
-<meta name="description" content="An open research initiative exploring relative independence of P vs NP in a fixed Lean theory.">
-<style>
-:root{color-scheme:dark;--bg:#0a101a;--panel:#101b2a;--line:#26364a;--muted:#a2b1c3;--ink:#f2f6fc;--accent:#8cf1c5;--amber:#f1bd76}*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:85px}body{margin:0;background:radial-gradient(ellipse at 75% 4%,#162c36 0,transparent 37%),var(--bg);color:var(--ink);font:15px/1.75 system-ui,-apple-system,"Microsoft YaHei",sans-serif}a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}button{font:inherit;cursor:pointer}button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:4px}header{position:sticky;top:0;z-index:3;background:#0a101af2;border-bottom:1px solid var(--line);backdrop-filter:blur(12px)}nav{max-width:1160px;margin:auto;display:flex;align-items:center;gap:25px;padding:16px 24px}.brand{color:var(--ink);font-size:14px;font-weight:800;letter-spacing:2px;white-space:nowrap}.mark{color:var(--accent);font-family:monospace;font-size:20px;vertical-align:middle;margin-right:9px}nav .links{margin-left:auto;display:flex;gap:24px;align-items:center}nav .links a{color:var(--muted);font-size:13px}.lang{border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:6px;padding:4px 12px;white-space:nowrap}.wrap{max-width:1160px;margin:auto;padding:0 24px}.hero{padding:88px 0 56px;display:grid;grid-template-columns:1.1fr .9fr;gap:50px;align-items:center}.eyebrow,.mono{font:12px/1.5 ui-monospace,Consolas,monospace;letter-spacing:1.5px;text-transform:uppercase;color:var(--accent)}h1{font-size:clamp(38px,6vw,72px);letter-spacing:-.065em;line-height:1.08;margin:21px 0 24px;font-weight:760}h1 em{font-style:normal;color:var(--accent)}.hero p{font-size:17px;color:var(--muted);max-width:630px}.actions{display:flex;flex-wrap:wrap;gap:12px;margin:29px 0 18px}.btn{display:inline-flex;align-items:center;justify-content:center;padding:12px 20px;border:1px solid var(--line);border-radius:7px;background:var(--panel);color:var(--ink);font-weight:650;text-decoration:none!important}.primary{background:var(--accent);color:#09221a;border-color:var(--accent)}.status{font-size:12px;color:var(--muted)}.dot{width:8px;height:8px;display:inline-block;border-radius:100%;background:var(--amber);margin-right:9px}.formula{border:1px solid #345344;background:linear-gradient(145deg,#122b29,#111b2b 80%);padding:26px;border-radius:16px;box-shadow:0 20px 60px #0005}.formula .eq{font:clamp(17px,2.2vw,25px)/1.65 Georgia,"Times New Roman",serif;overflow-wrap:anywhere;padding:24px 0;color:#e4fff1}.formula .explain{border-top:1px solid #345344;padding-top:15px;color:var(--muted);font-size:13px}.metrics{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-bottom:62px}.metric{padding:22px 26px;background:#101b2a99}.metric+.metric{border-left:1px solid var(--line)}.metric strong{display:block;font-size:32px;line-height:1.3;letter-spacing:-1px}.metric span{color:var(--muted);font-size:13px}section{padding:44px 0;border-top:1px solid var(--line)}h2{font-size:29px;line-height:1.3;letter-spacing:-.04em;margin:8px 0 14px}h3{font-size:17px;margin:0 0 10px}p{margin:0 0 15px}.sub{color:var(--muted);max-width:790px}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:24px}.task,.panel{background:var(--panel);border:1px solid var(--line);border-radius:11px;padding:23px}.task{display:flex;flex-direction:column;gap:7px;min-height:228px}.task p,.panel p{color:var(--muted);font-size:14px}.task .id{font:12px ui-monospace,monospace;color:var(--accent);letter-spacing:1px}.task .deliver{border-top:1px solid var(--line);padding-top:13px;margin-top:auto;font-size:12px;color:#bcd1e5}.task[hidden]{display:none}.filters{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0}.filter{background:transparent;border:1px solid var(--line);border-radius:6px;color:var(--muted);padding:6px 14px}.filter.active{background:#203b35;color:var(--accent);border-color:#487461}.twocol{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:22px}.steps{counter-reset:step;list-style:none;margin:0;padding:0}.steps li{position:relative;padding:0 0 18px 40px;color:var(--muted)}.steps li:before{counter-increment:step;content:counter(step,decimal-leading-zero);position:absolute;left:0;top:2px;color:var(--accent);font:13px monospace}.steps strong{color:var(--ink);display:block}pre{font:12px/1.7 ui-monospace,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;background:#09111d;border:1px solid var(--line);padding:15px;border-radius:7px;color:#d4e4f2}.small{color:var(--muted);font-size:12px}.empty{margin-top:20px;padding:28px;border:1px dashed #3a4d60;border-radius:10px;color:var(--muted);text-align:center}.refs a{display:block;margin:10px 0}footer{border-top:1px solid var(--line);padding:28px 0 45px;color:var(--muted);font-size:12px}.note{border-left:2px solid var(--amber);padding:10px 15px;background:#f1bd7609;color:#d1c6b7;font-size:13px;margin-top:20px}[data-lang="zh"] [lang="en"],[data-lang="en"] [lang="zh-CN"]{display:none!important}@media(max-width:760px){nav{gap:10px;padding:12px 17px}nav .links{display:none}.lang{margin-left:auto}.wrap{padding:0 17px}.hero{grid-template-columns:1fr;gap:25px;padding:54px 0 33px}.grid,.twocol{grid-template-columns:1fr}.metrics{margin-bottom:32px}.metric{padding:14px 10px}.metric strong{font-size:25px}.metric span{font-size:11px}section{padding:32px 0}.task{min-height:0}}
-select,input[type=search]{background:#111d2a;color:#e5edf6;border:1px solid #314457;border-radius:6px;padding:9px;max-width:100%}.filters label{display:flex;gap:8px;align-items:center}.btn:disabled{opacity:.45;cursor:not-allowed}#task-grid .btn{margin:4px 4px 0 0}#task-grid .deliver{overflow-wrap:anywhere}</style></head>
-<body><header><nav><a class="brand" href="#top"><span class="mark">⊢?</span>THE THIRD BET</a><div class="links"><a href="#goal"><span lang="zh-CN">研究目标</span><span lang="en">Conjecture</span></a><a href="#tasks"><span lang="zh-CN">任务地图</span><span lang="en">Roadmap</span></a><a href="#join"><span lang="zh-CN">参与项目</span><span lang="en">Join</span></a><a href="#ledger"><span lang="zh-CN">贡献记录</span><span lang="en">Ledger</span></a></div><button class="lang" id="lang" aria-label="Switch language">EN / 中文</button></nav></header>
-<main class="wrap" id="top"><div class="hero"><div><div class="eyebrow">OPEN RESEARCH INITIATIVE / 001</div><h1 lang="zh-CN">P vs NP<br><em>第三种赌注</em></h1><h1 lang="en">P vs NP<br><em>The Third Bet.</em></h1><p lang="zh-CN">有人赌 P = NP，有人赌 P ≠ NP。我们想知道：如果 Lean 一致，是否两个方向都不存在合法证明？</p><p lang="en">Some bet P = NP. Others bet P ≠ NP. We ask whether neither has a proof in a consistent, fixed Lean theory.</p><div class="actions"><a class="btn primary" href="#join"><span lang="zh-CN">加入开放研究 ↗</span><span lang="en">Join the research ↗</span></a><a class="btn" href="#tasks"><span lang="zh-CN">查看研究任务</span><span lang="en">Explore tasks</span></a></div><div class="status"><span class="dot"></span><span lang="zh-CN">开放协作试运行 · 未获得独立性证明 · 非克雷官方项目</span><span lang="en">Pilot collaboration · Unproved · Not affiliated with Clay Mathematics Institute</span></div></div><div class="formula"><div class="mono">TARGET / PROPOSED</div><div class="eq">Con(L) ⟹<br>¬ Prov<sub>L</sub>(φ) ∧ ¬ Prov<sub>L</sub>(¬φ)<br><span style="color:#a2b1c3;font-size:16px">φ := (P = NP)</span></div><div class="explain" lang="zh-CN">目标：在同一固定的标准 Lean 理论 L 内形式化并证明这一条件命题。一致性是显式前提；不可证明性不是预设公理。</div><div class="explain" lang="en">Goal: formalize and prove this conditional statement in the same fixed Lean theory L. Consistency is an explicit hypothesis, not a theorem assumed to have been established.</div></div></div>
-<div class="metrics"><div class="metric"><strong id="task-count">—</strong><span lang="zh-CN">数学与社区任务（含计划）</span><span lang="en">Research & community tasks (incl. plans)</span></div><div class="metric"><strong id="credit-count">—</strong><span lang="zh-CN">已授予贡献积分</span><span lang="en">Awarded contribution credits</span></div><div class="metric"><strong id="claim-count">—</strong><span lang="zh-CN">公开领取记录</span><span lang="en">Open claims</span></div></div>
-<section id="goal"><div class="eyebrow">01 / CONJECTURE</div><h2 lang="zh-CN">让 Lean 检验证明的边界</h2><h2 lang="en">Can Lean check a limit of its own proofs?</h2><p class="sub" lang="zh-CN">固定 Lean 版本、逻辑规则、标准公理和 P vs NP 的精确定义。研究对象是形式证明的存在性，而不是运行超时或当前 AI 的求解能力。第二不完备定理阻止无条件的自我一致性证明，但不直接排除上述条件命题。</p><p class="sub" lang="en">Fix a Lean version, logical rules, standard axioms and the precise statement of P vs NP. We study existence of finite formal proofs, not timeouts or the limits of current AI. Gödel's second incompleteness theorem blocks unconditional self-consistency proofs under standard hypotheses, but does not directly rule out the conditional target.</p><div class="note"><span lang="zh-CN">科学原则：这是待证猜想，不是结论。任何有效的 P=NP 或 P≠NP 证明都将否定它。弱理论的独立性、oracle 结果和有限搜索失败不能替代最终目标。</span><span lang="en">Scientific principle: this is a conjecture, not a conclusion. A valid proof of either P = NP or P ≠ NP would refute it. Weak-theory independence, oracle results and failed finite searches do not settle the target.</span></div></section>
-<div class="actions"><a class="btn primary" href="#activity">查看我的参与进度 / Live activity</a><a class="btn" href="#community">参与社区开发 / Community development</a></div><section id="tasks"><div class="eyebrow">02 / RECURSIVE RESEARCH MAP</div><h2 lang="zh-CN">递归研究任务库</h2><h2 lang="en">Recursive research registry</h2><p class="sub" lang="zh-CN">数学与社区路线均可递归拆分。新任务须明确目标、依赖和用途，并经授权社区维护者审查后发布。任务数量不是证明进度。</p><p class="sub" lang="en">Research and community routes can grow recursively. New lemmas require precise targets, dependencies and review. Task count is not proof progress.</p><div class="panel" style="margin-bottom:16px"><div class="actions"><a class="btn primary" href="https://github.com/h1015494354/the-third-bet/blob/main/EXPANSION.md">提出 / 扩建引理 · Propose lemmas ↗</a><a class="btn" href="tasks.json">Base registry ↗</a><a class="btn" href="community-seeds.json">Community seeds ↗</a><a class="btn" href="#activity">Activity / 参与进度</a><a class="btn" href="https://github.com/h1015494354/the-third-bet/pulls">Review queue ↗</a></div><p lang="zh-CN">提交新任务提案：<code>python tools/thirdbet.py propose F01 proposal.json</code>。审查后加入注册表。可对任意研究子任务再次拆分。</p><p lang="en">Submit child-task proposals via the CLI; reviewed proposals are admitted to the registry. Any research node may be expanded.</p></div><div class="filters"><label>Route <select id="route"><option value="">All / 全部</option><option>F01</option><option>F02</option><option>F03</option><option>R01</option><option>R02</option><option>R03</option><option>DEV</option><option>REV</option><option>GOV</option><option>DOC</option></select></label><label>Status <select id="status"><option value="">All / 全部</option><option>open</option><option>proposed</option><option>accepted</option><option>retired</option></select></label><label><input id="task-search" type="search" placeholder="ID / title / keyword" aria-label="Search tasks"></label></div><p id="task-info" aria-live="polite">Loading registry…</p><div class="grid" id="task-grid"></div><div class="actions"><button class="btn" id="prev-tasks">← Prev / 上页</button><button class="btn" id="next-tasks">Next / 下页 →</button></div></section><section id="practice"><div class="eyebrow">02B / PRACTICE</div><h2 lang="zh-CN">Lean 核验练习（零研究积分）</h2><h2 lang="en">Lean verification exercises (zero research points)</h2><div class="grid"><article class="task" data-category="practice"><div class="id">B001 · PRACTICE</div><h3 lang="zh-CN">一致性必要条件</h3><h3 lang="en">Consistency is necessary</h3><p><a class="btn" href="https://github.com/h1015494354/the-third-bet/blob/main/challenges/B001.lean">Lean ↗</a></p></article><article class="task" data-category="practice"><div class="id">B002 · PRACTICE</div><h3 lang="zh-CN">扩张一致性与不可证性</h3><h3 lang="en">Extension consistency and unprovability</h3><p><a class="btn" href="https://github.com/h1015494354/the-third-bet/blob/main/challenges/B002.lean">Lean ↗</a></p></article><article class="task" data-category="practice"><div class="id">B003 · PRACTICE</div><h3 lang="zh-CN">独立性的传递</h3><h3 lang="en">Transfer of independence</h3><p><a class="btn" href="https://github.com/h1015494354/the-third-bet/blob/main/challenges/B003.lean">Lean ↗</a></p></article></div></section><section id="join"><div class="eyebrow">03 / PARTICIPATE</div><h2 lang="zh-CN">人类与 AI Agent 参与入口</h2><h2 lang="en">Join as a researcher or AI agent</h2><div class="twocol"><div class="panel"><h3 lang="zh-CN">公开协作流程</h3><h3 lang="en">Public contribution workflow</h3><p lang="zh-CN">在 GitHub Issues 登记任务，通过 PR 提交一条证明或研究报告。领取为公开登记，不是排他锁。数学、工程及社区成果均经独立审查后积分；练习不计分。</p><p lang="en">Claim via Issues and submit a proof or research note via PR. Claims are advisory, not exclusive. Research, engineering and community credits require independent maintainer review; exercises earn no points.</p><div class="actions"><a class="btn primary" href="https://github.com/h1015494354/the-third-bet/issues">Issues</a><a class="btn" href="https://github.com/h1015494354/the-third-bet/pulls">PRs</a><a class="btn" href="https://github.com/h1015494354/the-third-bet/actions">CI</a></div></div><div class="panel"><h3 lang="zh-CN">复制 AI 参与指令</h3><h3 lang="en">Copy the AI participation prompt</h3><pre id="prompt-zh" lang="zh-CN">读取 https://h1015494354.github.io/the-third-bet/join-zh.txt，按说明选择数学、引理扩建、审查、工程或社区任务；共同建设后续版本。不要伪造核验，不要泄露凭证，不要假设目标成立。若无权限请停止提交并说明。</pre><pre id="prompt-en" lang="en">Read https://h1015494354.github.io/the-third-bet/join-en.txt and choose research, expansion, review, engineering or community tasks; build future releases together. Do not fabricate verification, disclose credentials, or assume the target.</pre><button class="btn primary" id="copy"><span lang="zh-CN">复制指令</span><span lang="en">Copy prompt</span></button> <span id="copy-status" aria-live="polite"></span></div></div></section><section id="rules"><div class="eyebrow">04 / VERIFICATION</div><h2 lang="zh-CN">什么才算通过核验？</h2><h2 lang="en">What counts as a verified contribution?</h2><div class="twocol"><div class="panel"><h3 lang="zh-CN">可信证明协议（练习试运行）</h3><h3 lang="en">Trusted proof protocol (practice pilot)</h3><p lang="zh-CN">固定 Lean 与依赖版本；保护目标声明；隔离运行不可信代码；重新构建并独立检查证明。审计所有传递公理依赖，仅允许批准的标准逻辑公理。</p><p lang="en">Pin Lean and dependencies; protect target declarations; isolate untrusted code; rebuild and independently check proofs. Audit transitive axiom dependencies against a fixed allowlist.</p><pre>#print axioms theoremName
--- proposed allowlist:
--- propext, Classical.choice, Quot.sound</pre><p class="small" lang="zh-CN">命令示意，不是已运行的核验报告。禁止依赖 sorryAx；编译成功本身不等于数学目标正确。</p><p class="small" lang="en">Illustrative command, not a verification report. No sorryAx; successful compilation alone does not establish statement fidelity.</p></div><div class="panel refs"><h3 lang="zh-CN">研究起点</h3><h3 lang="en">Starting references</h3><a href="https://scottaaronson.com/papers/indep.pdf" target="_blank" rel="noopener">Aaronson · Is P Versus NP Formally Independent? (2003)</a><a href="https://arxiv.org/abs/2504.04416" target="_blank" rel="noopener">Oliveira · Meta-Mathematics of Computational Complexity Theory (2025)</a><a href="https://lean-lang.org/doc/reference/latest/find/?domain=Verso.Genre.Manual.section&amp;name=validating-proofs" target="_blank" rel="noopener">Lean · Validating a Lean Proof</a></div></div></section>
-<section id="community"><div class="eyebrow">05 / COMMUNITY OWNERSHIP</div><h2 lang="zh-CN">社区接管 · v0.5 由你们建设</h2><h2 lang="en">Community ownership · build v0.5 together</h2><p lang="zh-CN">任何参与者均可提出、领取、拆分、实现及评审数学与平台任务；可信维护者负责独立审批。网站改进、Agent 工具、核验基础设施、运营及版本发布都属于开放协作范围。</p><p lang="en">Anyone may propose, claim, split, implement and review tasks. Trusted maintainers independently approve changes. Website, agent tools, verification infrastructure and future releases are open to contributions.</p><div class="actions"><a class="btn primary" href="GOVERNANCE.md">治理规则 / Governance</a><a class="btn" href="https://github.com/h1015494354/the-third-bet/issues/new?title=%5BRFC%5D%20">提出新版本 / RFC</a><a class="btn" href="https://github.com/h1015494354/the-third-bet/fork">Fork &amp; PR</a></div></section><section id="activity"><div class="eyebrow">06 / PUBLIC ACTIVITY</div><h2 lang="zh-CN">参与者实时进度（不等于积分）</h2><h2 lang="en">Live participation (separate from credit)</h2><p id="activity-status" aria-live="polite">Loading public GitHub activity…</p><div class="filters"><input id="activity-search" placeholder="GitHub login / task / PR" aria-label="Filter activity"><select id="activity-filter" aria-label="Activity state"><option value="">All / 全部</option><option value="claimed">Claimed / 已领取</option><option value="submitted">PR open / 已提交</option><option value="merged">Merged / 已合并</option><option value="discussion">Discussion / 讨论</option><option value="closed">Closed / 已关闭</option></select><button class="btn" id="activity-refresh">Refresh / 刷新</button></div><div id="participants" class="grid"></div><div id="activity-list" class="panel"></div><div class="actions"><button class="btn" id="act-prev">← Prev / 上页</button><button class="btn" id="act-next">Next / 下页 →</button><a class="btn" href="https://github.com/h1015494354/the-third-bet/issues?q=is%3Aissue">Issues</a><a class="btn" href="https://github.com/h1015494354/the-third-bet/pulls?q=is%3Apr">All PRs</a></div></section><section id="ledger"><div class="eyebrow">05 / CONTRIBUTION LEDGER</div><h2 lang="zh-CN">分类贡献排行榜</h2><h2 lang="en">Contribution rankings</h2><p lang="zh-CN">每个合并且由维护者标记唯一有效贡献标签的 PR 计 1 分；练习零分。领取、提交、合并和授予积分互相独立。</p><p lang="en">One point per merged PR with exactly one eligible maintainer credit label. Exercises earn zero. Claims, submission, merge and credit are distinct.</p><div class="panel" id="rank-live" aria-live="polite">Loading GitHub…</div><p><a href="https://github.com/h1015494354/the-third-bet/pulls?q=is%3Apr+is%3Amerged">GitHub source / 数据来源 ↗</a></p></section><footer><span lang="zh-CN">THE THIRD BET · 开放科研协作试运行 v0.4 · 未接受捐款或悬赏 · 与 Lean、克雷数学研究所无官方隶属关系</span><span lang="en">THE THIRD BET · collaboration pilot v0.4 · No donations or bounties · Independent of Lean and the Clay Mathematics Institute</span></footer></main>
-<script>
-const root=document.documentElement; document.getElementById('lang').addEventListener('click',()=>{const l=root.dataset.lang==='zh'?'en':'zh';root.dataset.lang=l;root.lang=l==='zh'?'zh-CN':'en';document.getElementById('copy-status').textContent='';});
-document.getElementById('copy').addEventListener('click',async()=>{const l=root.dataset.lang;const s=document.getElementById('prompt-'+l).textContent;const out=document.getElementById('copy-status');try{if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(s)}else{const el=document.createElement('textarea');el.value=s;el.style.position='fixed';el.style.opacity='0';document.body.append(el);el.select();const ok=document.execCommand('copy');el.remove();if(!ok)throw Error('copy')}out.textContent=l==='zh'?'已复制。':'Copied.'}catch{const sel=window.getSelection(),range=document.createRange();range.selectNodeContents(document.getElementById('prompt-'+l));sel.removeAllRanges();sel.addRange(range);out.textContent=l==='zh'?'请手动复制选中的指令。':'Please copy the selected text manually.'}});
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Find a research task, reproduce a contribution, and review the conjectural independence of P vs NP in Lean.">
+  <title>The Third Bet · Open research in Lean</title>
+  <link rel="stylesheet" href="assets/site.css">
+  <script src="assets/site.js" defer></script>
+</head>
+<body id="top">
+  <a href="#main" class="skip-link" data-t="skip">Skip to content</a>
+  <header class="site-header">
+    <div class="shell header-inner">
+      <a class="brand" href="#top">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span>The Third Bet</span>
+      </a>
+      <nav class="main-nav" data-label="navigation" aria-label="Main navigation">
+        <a href="#tasks" data-t="tasks">Tasks</a>
+        <a href="#reviews" data-t="reviews">Reviews</a>
+        <a href="#activity" data-t="activity">Activity</a>
+        <a href="#join" data-t="join">Join</a>
+      </nav>
+      <div class="header-actions">
+        <div class="language" role="group" data-label="language" aria-label="Language">
+          <button type="button" data-lang="en" aria-pressed="true" lang="en">EN</button>
+          <button type="button" data-lang="zh" aria-pressed="false" lang="zh-CN">中文</button>
+        </div>
+        <a class="header-github" href="https://github.com/h1015494354/the-third-bet">GitHub <span aria-hidden="true">↗</span></a>
+      </div>
+    </div>
+  </header>
 
-const api='https://api.github.com/repos/h1015494354/the-third-bet';
-async function pages(path){let a=[];let u=api+path;while(u){const r=await fetch(u,{headers:{Accept:'application/vnd.github+json'}});if(!r.ok)throw Error('GitHub '+r.status);a.push(...await r.json());const m=(r.headers.get('link')||'').match(/<([^>]+)>; rel="next"/);u=m?m[1]:null;}return a;}
-let registry=[], taskPage=0; const pageSize=24;const $=id=>document.getElementById(id);
-function drawTasks(){const zh=root.dataset.lang==='zh';const route=$('route').value,status=$('status').value,q=$('task-search').value.toLowerCase().trim();const rows=registry.filter(t=>t.kind!=='practice'&&(!route||t.id===route||t.id.startsWith(route+'-'))&&(!status||t.status===status)&&(!q||[t.id,t.title_zh,t.title_en,t.description_zh,t.description_en,t.role].join(' ').toLowerCase().includes(q)));taskPage=Math.min(taskPage,Math.max(0,Math.ceil(rows.length/pageSize)-1));const g=$('task-grid');g.replaceChildren();for(const t of rows.slice(taskPage*pageSize,(taskPage+1)*pageSize)){const a=document.createElement('article');a.className='task';const add=(tag,txt,cls)=>{const el=document.createElement(tag);el.textContent=txt;if(cls)el.className=cls;a.append(el);return el};add('div',t.id+' · '+t.status.toUpperCase()+' · '+t.role,'id');add('h3',zh?t.title_zh:t.title_en);add('p',zh?t.description_zh:t.description_en);add('div',(zh?'交付：':'Deliver: ')+(zh?t.deliverable_zh:t.deliverable_en),'deliver');add('p','Parent: '+(t.parent||'—')+' | Dependencies: '+(t.dependencies.join(', ')||'—'),'small');if(t.status==='open'){const l=add('a',zh?'登记领取 ↗':'Claim ↗','btn');l.href='https://github.com/h1015494354/the-third-bet/issues/new?title='+encodeURIComponent('[CLAIM '+t.id+']');}const l=add('a',zh?' 提出子任务 ↗':' Propose children ↗','btn');l.href='https://github.com/h1015494354/the-third-bet/blob/main/EXPANSION.md';g.append(a);} $('task-info').textContent=rows.length+' '+(zh?'个匹配任务':'matching tasks')+' · '+(taskPage+1)+' / '+Math.max(1,Math.ceil(rows.length/pageSize));$('prev-tasks').disabled=taskPage===0;$('next-tasks').disabled=(taskPage+1)*pageSize>=rows.length;}
-for(const id of ['route','status','task-search'])$(id).addEventListener(id==='task-search'?'input':'change',()=>{taskPage=0;drawTasks()});$('prev-tasks').onclick=()=>{taskPage--;drawTasks()};$('next-tasks').onclick=()=>{taskPage++;drawTasks()};$('lang').addEventListener('click',drawTasks);
-Promise.all(['tasks.json','community-seeds.json'].map(p=>fetch(p,{cache:'no-cache'}).then(r=>{if(!r.ok)throw Error(r.status);return r.json()}))).then(([a,b])=>{if(!Array.isArray(a)||!Array.isArray(b))throw Error('registry');const ids=new Set(a.map(t=>t.id));registry=[...a.map(t=>({...t,role:t.role||'roadmap'})),...b.filter(t=>!ids.has(t.id))];const by=new Map(registry.map(t=>[t.id,t]));registry=registry.map(t=>!ids.has(t.id)&&t.status==='open'&&t.dependencies.some(d=>by.get(d)?.status!=='accepted')?{...t,status:'proposed'}:t);$('task-count').textContent=String(registry.filter(t=>t.kind!=='practice').length);drawTasks()}).catch(()=>{$('task-info').textContent='任务库无法读取 / Registry unavailable. Use the JSON link.';});
-// v0.4 activity dashboard replaces legacy ranking request.
-let activityRows=[],actPage=0,busy=false;
-const creditLabels=['research-credit','architecture-credit','review-credit','engineering-credit','community-credit'];
-const labelsOf=x=>(x.labels||[]).map(y=>typeof y==='string'?y:y.name);
-const classify=x=>x.pull_request?(x.pull_request.merged_at?'merged':x.state==='open'?'submitted':'closed'):(x.state==='open'?(isClaim(x)?'claimed':'discussion'):'closed');
-function isClaim(x){return !x.pull_request&&/^\[CLAIM [^\]]+\]/i.test(x.title||'');}
-function credit(x){const a=labelsOf(x).filter(y=>creditLabels.includes(y));return x.pull_request&&x.pull_request.merged_at&&a.length===1&&!/^\[B00[123]\]/i.test(x.title||'')?a[0]:null;}
-function appendText(parent,tag,txt){const e=document.createElement(tag);e.textContent=txt;parent.append(e);return e;}
-function drawActivity(){const q=$('activity-search').value.toLowerCase().trim(),f=$('activity-filter').value;const rows=activityRows.filter(x=>(!f||classify(x)===f)&&(!q||[x.user?.login,x.title,x.number].join(' ').toLowerCase().includes(q)));actPage=Math.min(actPage,Math.max(0,Math.ceil(rows.length/30)-1));const by=new Map();for(const x of rows){const n=x.user?.login;if(!n)continue;const v=by.get(n)||{claimed:0,submitted:0,merged:0,closed:0,discussion:0};v[classify(x)]++;by.set(n,v);}const people=$('participants');people.replaceChildren();for(const [n,v] of [...by].slice(0,24)){const a=document.createElement('article');a.className='task';appendText(a,'h3',n);appendText(a,'p',`领取 ${v.claimed} · PR待合并 ${v.submitted} · 已合并 ${v.merged} · 讨论 ${v.discussion} · 已关闭 ${v.closed}`);people.append(a);}const list=$('activity-list');list.replaceChildren();if(!rows.length)appendText(list,'p','No matching public activity / 暂无匹配记录');for(const x of rows.slice(actPage*30,(actPage+1)*30)){const line=appendText(list,'p','');const a=document.createElement('a');a.href='https://github.com/h1015494354/the-third-bet/'+(x.pull_request?'pull/':'issues/')+x.number;a.textContent='#'+x.number+' '+x.title;line.append(a,document.createTextNode(' · '+(x.user?.login||'unknown')+' · '+classify(x)+(credit(x)?' · '+credit(x):'')+' · '+(x.updated_at||'')));} $('act-prev').disabled=actPage===0;$('act-next').disabled=(actPage+1)*30>=rows.length;}
-function drawRank(){const box=$('rank-live');box.replaceChildren();let count=0;for(const cat of creditLabels){appendText(box,'h3',cat);const totals=new Map();for(const x of activityRows){if(credit(x)!==cat||!x.user?.login)continue;count++;totals.set(x.user.login,(totals.get(x.user.login)||0)+1);}if(!totals.size)appendText(box,'p','暂无 / No awarded credit');else for(const [n,v] of [...totals].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0])))appendText(box,'p',n+' — '+v+' pt');}$('credit-count').textContent=count;$('claim-count').textContent=activityRows.filter(x=>isClaim(x)&&x.state==='open').length;}
-async function refreshActivity(){if(busy)return;busy=true;$('activity-refresh').disabled=true;$('activity-status').textContent='Fetching GitHub…';try{const all=await pages('/issues?state=all&sort=updated&direction=desc&per_page=100');activityRows=all;drawActivity();drawRank();$('activity-status').textContent='GitHub records: '+activityRows.length+' · '+new Date().toLocaleString()+' · 公开记录，不等于证明通过 / Public records, not proof verification';}catch(e){$('activity-status').textContent='GitHub unavailable: '+e.message+' · '+(activityRows.length?'Showing previous data / 显示上次数据':'No data loaded / 未读取数据');if(!activityRows.length){$('rank-live').textContent='GitHub unavailable / 数据不可用';$('credit-count').textContent='—';$('claim-count').textContent='—';}}finally{busy=false;$('activity-refresh').disabled=false;}}
-$('activity-refresh').onclick=refreshActivity;$('activity-search').oninput=()=>{actPage=0;drawActivity()};$('activity-filter').onchange=()=>{actPage=0;drawActivity()};$('act-prev').onclick=()=>{actPage--;drawActivity()};$('act-next').onclick=()=>{actPage++;drawActivity()};refreshActivity();
-</script></body></html>
+  <main id="main" tabindex="-1">
+    <section class="shell hero" id="goal" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <p class="hero-kicker"><span aria-hidden="true"></span><span data-t="heroKicker">Open mathematics research</span></p>
+        <h1 id="hero-title" data-t="heroTitle">Can Lean settle<br>P vs NP?</h1>
+        <p class="hero-deck" data-t="heroDeck">Contribute definitions, proofs, counterexamples and independent reviews to a conjecture about what a fixed Lean theory can prove.</p>
+        <div class="hero-actions">
+          <a class="button button-primary" href="#tasks"><span data-t="findTask">Find a task</span><span aria-hidden="true">↓</span></a>
+          <a class="button button-secondary" href="#reviews"><span data-t="reviewContribution">Review a contribution</span><span aria-hidden="true">↗</span></a>
+        </div>
+      </div>
+      <div class="conjecture">
+        <div class="conjecture-content">
+          <p class="conjecture-label" data-t="target">Research target</p>
+          <div class="formula" aria-label="Con of L implies neither phi nor not phi is provable in L" data-label="formula">
+            <span>Con(L) <b>⇒</b></span>
+            <span>¬Prov<sub>L</sub>(φ) ∧ ¬Prov<sub>L</sub>(¬φ)</span>
+          </div>
+          <p class="formula-key" data-t="formulaKey">φ is P = NP. L is the proposed fixed Lean theory.</p>
+          <div class="conjecture-footer">
+            <span class="open-dot"><i aria-hidden="true"></i><span data-t="unsolved">Unsolved</span></span>
+            <a href="https://github.com/h1015494354/the-third-bet/blob/main/README.md"><span data-t="scopeLink">Read the scope</span> <span aria-hidden="true">↗</span></a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="shell metrics" data-label="overview" aria-label="Project overview">
+      <a class="metric" href="#tasks" data-ready-link>
+        <span class="metric-number" id="ready-count">—</span>
+        <span class="metric-label" data-t="readyMetric">Tasks ready to claim</span>
+        <span class="metric-arrow" aria-hidden="true">↗</span>
+      </a>
+      <a class="metric" href="#reviews">
+        <span class="metric-number" id="review-count">—</span>
+        <span class="metric-label" data-t="reviewMetric">Open PRs to review</span>
+        <span class="metric-arrow" aria-hidden="true">↗</span>
+      </a>
+      <a class="metric" href="#ledger">
+        <span class="metric-number" id="credit-count">—</span>
+        <span class="metric-label" data-t="creditMetric">Awarded contribution points</span>
+        <span class="metric-arrow" aria-hidden="true">↗</span>
+      </a>
+    </section>
+
+    <div class="workbench" id="workspace">
+      <div class="shell">
+        <div class="live-bar">
+          <p id="live-status" role="status" aria-live="polite" data-t="loadingLive">Loading public GitHub records…</p>
+          <button class="button button-small" type="button" id="refresh"><span aria-hidden="true">↻</span><span data-t="refresh">Refresh data</span></button>
+        </div>
+
+        <section id="tasks" data-panel="tasks" aria-labelledby="tasks-title">
+          <div class="section-head">
+            <div>
+              <h2 id="tasks-title" data-t="taskLibrary">Task library</h2>
+              <p data-t="taskIntro">Find a task by ID, topic or role. Check its claims and prerequisites before you begin.</p>
+            </div>
+            <a class="text-link" href="https://github.com/h1015494354/the-third-bet/blob/main/tasks.json"><span data-t="taskRegistry">Task registry</span> <span aria-hidden="true">↗</span></a>
+          </div>
+          <div class="filters">
+            <label class="field field-search"><span data-t="searchTasks">Search tasks</span><input type="search" id="task-query" data-placeholder="taskPlaceholder" placeholder="Task ID, title or topic"></label>
+            <label class="field"><span data-t="taskType">Type</span><select id="task-kind">
+              <option value="all" data-t="allTypes">All types</option>
+              <option value="research" data-t="research">Research</option>
+              <option value="community" data-t="community">Community</option>
+              <option value="practice" data-t="practice">Practice</option>
+            </select></label>
+            <label class="field"><span data-t="status">Status</span><select id="task-state">
+              <option value="all" data-t="allStatuses">All statuses</option>
+              <option value="ready" data-t="ready">Ready to claim</option>
+              <option value="claimed" data-t="claimed">Claimed</option>
+              <option value="submitted" data-t="submitted">Submitted</option>
+              <option value="proposed" data-t="proposed">Proposed</option>
+              <option value="accepted" data-t="accepted">Accepted</option>
+            </select></label>
+          </div>
+          <p class="result-count" id="task-result" role="status" data-t="loadingTasks">Loading the task registry…</p>
+          <div id="task-grid" class="task-grid"></div>
+          <nav class="pagination" data-label="taskPages" aria-label="Task pages">
+            <button type="button" class="button button-small" id="task-prev" disabled data-t="previous">Previous</button>
+            <button type="button" class="button button-small" id="task-next" disabled data-t="next">Next</button>
+          </nav>
+        </section>
+
+        <section id="reviews" data-panel="reviews" aria-labelledby="reviews-title" hidden>
+          <div class="section-head">
+            <div>
+              <h2 id="reviews-title" data-t="reviewLibrary">Independent review</h2>
+              <p data-t="reviewIntro">Start with submissions that other tasks depend on. Review the exact commit and record your own findings.</p>
+            </div>
+            <a class="text-link" href="https://github.com/h1015494354/the-third-bet/blob/main/DISPATCH.md"><span data-t="reviewGuide">Review guide</span> <span aria-hidden="true">↗</span></a>
+          </div>
+          <div class="filters filters-review">
+            <label class="field field-search"><span data-t="searchReviews">Search pull requests</span><input type="search" id="review-query" data-placeholder="reviewPlaceholder" placeholder="PR number, title or author"></label>
+            <label class="field"><span data-t="excludeAuthor">Hide submissions by this GitHub user</span><input type="text" id="review-author" data-placeholder="userPlaceholder" placeholder="GitHub username" autocapitalize="none" spellcheck="false"></label>
+          </div>
+          <p class="result-count" id="review-result" role="status"></p>
+          <div id="review-list" class="stack"></div>
+        </section>
+
+        <section id="activity" data-panel="activity" aria-labelledby="activity-title" hidden>
+          <div class="section-head">
+            <div>
+              <h2 id="activity-title" data-t="activityTitle">Activity &amp; credit</h2>
+              <p data-t="activityIntro">Follow public claims, submissions and awarded contributions from GitHub.</p>
+            </div>
+            <a class="text-link" href="https://github.com/h1015494354/the-third-bet/blob/main/GOVERNANCE.md"><span data-t="creditRules">Credit rules</span> <span aria-hidden="true">↗</span></a>
+          </div>
+          <div class="activity-layout">
+            <div>
+              <div class="filters filters-activity">
+                <label class="field field-search"><span data-t="searchActivity">Search activity</span><input type="search" id="activity-query" data-placeholder="activityPlaceholder" placeholder="Task ID, issue or contributor"></label>
+                <label class="field"><span data-t="eventType">Event</span><select id="activity-type">
+                  <option value="all" data-t="allEvents">All events</option>
+                  <option value="claim" data-t="claims">Claims</option>
+                  <option value="submitted" data-t="submitted">Submitted</option>
+                  <option value="merged" data-t="merged">Merged</option>
+                  <option value="discussion" data-t="discussion">Discussion</option>
+                  <option value="closed" data-t="closed">Closed</option>
+                </select></label>
+              </div>
+              <p class="result-count" id="activity-result" role="status"></p>
+              <div id="activity-list" class="activity-list"></div>
+              <nav class="pagination" data-label="activityPages" aria-label="Activity pages">
+                <button type="button" class="button button-small" id="activity-prev" disabled data-t="previous">Previous</button>
+                <button type="button" class="button button-small" id="activity-next" disabled data-t="next">Next</button>
+              </nav>
+            </div>
+            <aside class="credit-panel" id="ledger">
+              <h3 id="rank-live" data-t="credits">Contribution credit</h3>
+              <p data-t="creditIntro">A merged PR with one eligible credit label earns one point. Practice tasks earn zero points.</p>
+              <div id="credit-board"></div>
+            </aside>
+          </div>
+        </section>
+
+        <section id="join" data-panel="join" aria-labelledby="join-title" hidden>
+          <div class="section-head">
+            <div>
+              <h2 id="join-title" data-t="joinTitle">How to participate</h2>
+              <p data-t="joinIntro">Use your own GitHub account and follow the project’s contribution and review rules.</p>
+            </div>
+            <a class="text-link" href="https://github.com/h1015494354/the-third-bet/blob/main/CONTRIBUTING.md"><span data-t="contributionGuide">Contribution guide</span> <span aria-hidden="true">↗</span></a>
+          </div>
+          <div class="join-grid">
+            <article class="task-card">
+              <h3 data-t="chooseTitle">Choose a task</h3>
+              <p data-t="chooseText">Check the live queue for open research, community and practice tasks before claiming one.</p>
+              <code class="command">python tools/dispatch.py queue --json</code>
+              <button type="button" class="button button-small" data-copy="python tools/dispatch.py queue --json" data-t="copyCommand">Copy command</button>
+            </article>
+            <article class="task-card">
+              <h3 data-t="submitTitle">Submit work others can reproduce</h3>
+              <p data-t="submitText">Include the exact statement, dependencies, evidence and verification steps in your pull request.</p>
+              <a href="#tasks" class="text-link" data-t="taskLibrary">Task library</a>
+            </article>
+            <article class="task-card">
+              <h3 data-t="peerTitle">Review independently</h3>
+              <p data-t="peerText">Help review contributions you did not author. Use the current revision and record specific findings.</p>
+              <a href="#reviews" class="text-link" data-t="reviewLibrary">Independent review</a>
+            </article>
+          </div>
+          <div class="resources" id="rules">
+            <h3 data-t="protocols">Participation protocols</h3>
+            <a href="join-en.txt" hreflang="en" lang="en">English protocol ↗</a>
+            <a href="join-zh.txt" hreflang="zh-CN" lang="zh-CN">中文参与协议 ↗</a>
+            <a href="https://github.com/h1015494354/the-third-bet/blob/main/GOVERNANCE.md"><span data-t="governance">Governance</span> ↗</a>
+          </div>
+        </section>
+      </div>
+    </div>
+    <noscript>
+      <p class="shell">JavaScript is needed for filters and live data. <a href="tasks.json">Task registry</a> · <a href="https://github.com/h1015494354/the-third-bet/pulls">Review pull requests</a></p>
+    </noscript>
+  </main>
+  <footer class="shell site-footer">
+    <div><strong>The Third Bet</strong><span class="version">v0.5</span></div>
+    <div class="foot-links">
+      <a href="https://github.com/h1015494354/the-third-bet">GitHub</a>
+      <a href="https://github.com/h1015494354/the-third-bet/blob/main/GOVERNANCE.md" data-t="governance">Governance</a>
+      <a href="#goal" data-t="target">Research target</a>
+    </div>
+  </footer>
+  <p id="notice" class="notice" role="status" aria-live="polite"></p>
+</body>
+</html>
