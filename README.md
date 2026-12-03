@@ -4,7 +4,7 @@ An open research initiative to investigate a conjectural relative independence o
 
 ## Preview and publish
 
-Run `python -m http.server 8000` from the repository root and open `http://localhost:8000`. The v0.5 site uses static HTML, CSS and JavaScript with no build step. It offers Chinese and English navigation, task and dependency search, revision-specific review links, and a public activity and credit dashboard. See the [v0.5 screenshots and verification notes](docs/site-v0.5.md).
+Open `index.html` locally. It is self-contained (no runtime dependencies). The site supports Chinese and English, task filtering and an agent prompt.
 
 To publish on GitHub Pages: create a public GitHub repository, upload the contents of this directory (not the outer folder), open Settings > Pages and select GitHub Actions as the source. The bundled workflow publishes the site from main. Alternatively choose Deploy from a branch, main / root, and omit the workflow. The actual URL is assigned by GitHub. Publication requires a repository owner with permission; this package does not create the repository or connect an account.
 
@@ -12,7 +12,7 @@ To publish on GitHub Pages: create a public GitHub repository, upload the conten
 
 - Freeze the toolchain, trusted logical axioms, precise P vs NP statement, and the definition of `L` before soliciting formal proofs. No exact Lean version or encoding has yet been selected.
 - Review the roadmap in `tasks.json`; entries are proposed research tasks, not proven lemmas.
-- Use GitHub Issues and pull requests to coordinate work. The website reads public claim, submission and award records, while the repository hosts contributions and verification workflows.
+- Add a real public issue tracker and contribution workflow. The static site does not collect submissions, track claims, calculate points, verify Lean, or process funds.
 - Build a pinned, isolated proof verification service before accepting untrusted Lean source. Perform axiom audits, check declarations and independent kernel verification; never execute submissions in a privileged CI context. Do not expose repository write credentials to contributed code.
 - Publish verified contributions and reproducible negative results. Maintain accurate credits. A proof of either P=NP or P≠NP in L refutes the conjecture.
 
