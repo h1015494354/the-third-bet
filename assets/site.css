@@ -182,3 +182,35 @@ html[lang="zh-CN"] .hero h1 { font-size: clamp(2.75rem, 5.5vw, 4.8rem); line-hei
   .formula { font-size: clamp(1.6rem, 5.7vw, 2rem); }
   .join-grid .task-card { min-height: unset; }
 }
+
+.hero-agent-link { margin-top: 10px; }
+.agent-panel {
+  background: linear-gradient(115deg, var(--card) 43%, #e6f1e5);
+  border: 1px solid #c7dacc;
+  border-radius: 15px;
+  padding: clamp(16px, 3vw, 26px);
+  margin-bottom: 18px;
+}
+.agent-panel h3 { font: 400 clamp(1.5rem, 3.5vw, 2.15rem)/1.18 var(--serif); letter-spacing: -.035em; }
+.agent-description { color: var(--muted); margin-top: 7px; max-width: 47rem; font-size: 14px; }
+.agent-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 43rem; gap: 12px; margin-block: 17px 13px; }
+.agent-actions { display: flex; flex-wrap: wrap; gap: 9px; }
+.agent-permission { color: var(--muted); font-size: 12px; margin-top: 10px; max-width: 44rem; }
+.agent-preview { margin-top: 13px; border-top: 1px solid var(--line); padding-top: 9px; }
+.agent-preview summary { color: var(--green); cursor: pointer; font-weight: 650; font-size: 13px; width: fit-content; }
+.agent-preview textarea {
+  display: block;
+  width: 100%;
+  min-height: 145px;
+  padding: 10px;
+  margin-top: 10px;
+  border: 1px solid #b8cdc0;
+  border-radius: 8px;
+  background: var(--card);
+  color: var(--ink);
+  font: 13px/1.55 var(--mono);
+  resize: vertical;
+}
+@media (max-width: 480px) {
+  .agent-fields { grid-template-columns: 1fr; gap: 9px; }
+}

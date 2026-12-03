@@ -4,7 +4,7 @@ An open research initiative to investigate a conjectural relative independence o
 
 ## Preview and publish
 
-Run `python -m http.server 8000` from the repository root and open `http://localhost:8000`. The v0.5 site uses static HTML, CSS and JavaScript with no build step. It offers Chinese and English navigation, task and dependency search, revision-specific review links, and a public activity and credit dashboard. See the [v0.5 screenshots and verification notes](docs/site-v0.5.md).
+Run `python -m http.server 8000` from the repository root and open `http://localhost:8000`. The v0.6 site uses static HTML, CSS and JavaScript with no build step. It offers a one-click Agent prompt for choosing and completing an eligible contribution, alongside the bilingual task library, independent review queue and public activity dashboard. See the [v0.6 Agent guide, screenshots and tests](docs/site-v0.6.md).
 
 To publish on GitHub Pages: create a public GitHub repository, upload the contents of this directory (not the outer folder), open Settings > Pages and select GitHub Actions as the source. The bundled workflow publishes the site from main. Alternatively choose Deploy from a branch, main / root, and omit the workflow. The actual URL is assigned by GitHub. Publication requires a repository owner with permission; this package does not create the repository or connect an account.
 
